@@ -130,10 +130,16 @@
               <h2 class="text-lg font-bold text-slate-800">Sesli Müşteri Kayıt Paneli</h2>
               <p class="text-xs text-slate-500">“Müşteri kayıt paneli” diyerek veya aşağıdaki butonla başlatın.</p>
             </div>
-            <button onclick="resetVoiceFlow()" class="text-xs px-3 py-1.5 rounded-lg border border-slate-200 hover:bg-slate-50 text-slate-600 font-medium flex items-center gap-1.5">
-              <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
-              Sıfırla
-            </button>
+            <div class="flex items-center gap-2">
+              <button id="autoListenBtn" onclick="toggleAutoListen()" class="text-xs px-3 py-1.5 rounded-lg border border-teal-200 bg-teal-50 text-teal-800 font-medium flex items-center gap-1.5">
+                <i data-lucide="radio" class="w-3.5 h-3.5"></i>
+                <span id="autoListenLabel">Otomatik: Açık</span>
+              </button>
+              <button onclick="resetVoiceFlow()" class="text-xs px-3 py-1.5 rounded-lg border border-slate-200 hover:bg-slate-50 text-slate-600 font-medium flex items-center gap-1.5">
+                <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+                Sıfırla
+              </button>
+            </div>
           </div>
 
           <!-- Idle Screen -->
@@ -540,6 +546,7 @@
     let wakeRecognition = null;
     let wakeActive = false;
     let stepRecognition = null;
+    let autoListen = true;
     let lastShelfHighlightId = null;
     let pendingShelfImage = '';
     let pendingCampImage = '';
@@ -611,16 +618,40 @@
       window._toastTimer = setTimeout(() => el.classList.add('hidden'), 3200);
     }
 
-    function speakText(text) {
+    function toggleAutoListen() {
+      autoListen = !autoListen;
+      const btn = document.getElementById('autoListenBtn');
+      const lbl = document.getElementById('autoListenLabel');
+      if (lbl) lbl.textContent = autoListen ? 'Otomatik: Açık' : 'Otomatik: Kapalı';
+      if (btn) {
+        btn.className = autoListen
+          ? 'text-xs px-3 py-1.5 rounded-lg border border-teal-200 bg-teal-50 text-teal-800 font-medium flex items-center gap-1.5'
+          : 'text-xs px-3 py-1.5 rounded-lg border border-slate-200 bg-slate-50 text-slate-600 font-medium flex items-center gap-1.5';
+      }
+      if (!autoListen && stepRecognition) {
+        try { stepRecognition.stop(); } catch (e) {}
+      }
+      showToast(autoListen ? 'Otomatik sesli yönlendirme açıldı.' : 'Otomatik sesli yönlendirme duraklatıldı.');
+    }
+
+    function speakText(text, onDone) {
+      let called = false;
+      const finish = () => { if (!called) { called = true; if (typeof onDone === 'function') onDone(); } };
       try {
         if ('speechSynthesis' in window) {
           window.speechSynthesis.cancel();
           const u = new SpeechSynthesisUtterance(text);
           u.lang = 'tr-TR';
           u.rate = 1.0;
+          u.onend = () => setTimeout(finish, 250);
+          u.onerror = () => setTimeout(finish, 250);
           window.speechSynthesis.speak(u);
+          // Fallback if browser suppresses onend (e.g. autoplay policy)
+          setTimeout(finish, Math.max(1800, text.length * 75));
+          return;
         }
       } catch (e) {}
+      setTimeout(finish, 300);
     }
 
     // ---------- NAVIGATION ----------
@@ -746,7 +777,6 @@
 
       const greeting = 'Hoş geldiniz. Teknik Servis için mi yoksa Aksesuar ve diğer ihtiyaçlarınız için mi mağazamıza geldiniz?';
       addChatBubble('bot', greeting);
-      speakText(greeting);
       setQuickReplies([
         { label: 'Teknik Servis', value: 'Teknik Servis' },
         { label: 'Aksesuar ve diğer ihtiyaçlar', value: 'Aksesuar' }
@@ -754,6 +784,10 @@
       document.getElementById('liveTimestamp').textContent = formatNowTR();
       if (preselectedService) {
         setTimeout(() => processDialogAnswer(preselectedService === 'teknik' ? 'Teknik Servis' : 'Aksesuar'), 350);
+      } else {
+        speakText(greeting, () => {
+          if (autoListen && voiceFlow.active && voiceFlow.step === 'service') listenForCurrentStep();
+        });
       }
     }
 
@@ -803,10 +837,30 @@
       processDialogAnswer(val);
     }
 
-    function askBot(text, quick = []) {
+    function askBot(text, quick = [], shouldAutoListen = true) {
       addChatBubble('bot', text);
-      speakText(text);
       setQuickReplies(quick);
+      speakText(text, () => {
+        if (shouldAutoListen && autoListen && voiceFlow.active && voiceFlow.step && voiceFlow.step !== 'done') {
+          listenForCurrentStep();
+        }
+      });
+    }
+
+    function retryInvalid(hintQuick = []) {
+      askBot('Yanlış veya eksik bilgi verdiniz. Lütfen tekrar söyleyiniz.', hintQuick, true);
+    }
+
+    function normalizeSpokenEmail(raw) {
+      return raw.toLowerCase()
+        .replace(/\s+et\s+|\s+at\s+|\s*işareti\s*/g, '@')
+        .replace(/\s+nokta\s+|\s+dot\s+/g, '.')
+        .replace(/\s+/g, '')
+        .trim();
+    }
+
+    function normalizeSpokenPhone(raw) {
+      return raw.replace(/\D/g, '');
     }
 
     function processDialogAnswer(rawText) {
@@ -816,13 +870,22 @@
       const lower = text.toLowerCase();
 
       if (voiceFlow.step === 'service') {
-        if (lower.includes('teknik') || lower.includes('tamir') || lower.includes('servis') || lower.includes('arıza')) {
+        const isTech = /teknik|tamir|servis|arıza|ariza|ekran|batarya|şarj almıyor/.test(lower);
+        const isAcc = /aksesuar|ürün|urun|kılıf|kilif|şarj|sarj|cam|kulaklık|diğer|diger|ihtiyaç/.test(lower);
+        if (!isTech && !isAcc) {
+          retryInvalid([
+            { label: 'Teknik Servis', value: 'Teknik Servis' },
+            { label: 'Aksesuar', value: 'Aksesuar' }
+          ]);
+          return;
+        }
+        if (isTech) {
           voiceFlow.service = 'teknik';
           document.getElementById('formBadge').textContent = 'Teknik Servis Formu';
           document.getElementById('formBadge').className = 'text-[11px] px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 font-medium';
           document.getElementById('fDetailLabel').textContent = 'Cep Telefonu Sorunu';
           voiceFlow.step = 'name';
-          askBot('Anlaşıldı, Teknik Servis formunuzu açtım. Adınız ve soyadınız nedir?', [
+          askBot('Anlaşıldı, Teknik Servis formunuzu açtım. Adınız ve soyadınız kutucuğunu doldurmak için lütfen adınızı ve soyadınızı söyleyin.', [
             { label: 'Ayşe Yılmaz', value: 'Ayşe Yılmaz' },
             { label: 'Kerem Kaya', value: 'Kerem Kaya' }
           ]);
@@ -832,7 +895,7 @@
           document.getElementById('formBadge').className = 'text-[11px] px-2.5 py-0.5 rounded-full bg-indigo-100 text-indigo-800 font-medium';
           document.getElementById('fDetailLabel').textContent = 'İhtiyaç Duyulan Ürün';
           voiceFlow.step = 'name';
-          askBot('Memnuniyetle, Aksesuar ve ürün talebi formunuzu açtım. Adınız ve soyadınız nedir?', [
+          askBot('Memnuniyetle, Aksesuar ve ürün talebi formunuzu açtım. Adınız ve soyadınız kutucuğunu doldurmak için lütfen adınızı ve soyadınızı söyleyin.', [
             { label: 'Zeynep Arslan', value: 'Zeynep Arslan' },
             { label: 'Mehmet Demir', value: 'Mehmet Demir' }
           ]);
@@ -842,20 +905,30 @@
       }
 
       if (voiceFlow.step === 'name') {
-        voiceFlow.data.name = text;
+        const cleanName = text.replace(/[^a-zA-ZçğıöşüÇĞİÖŞÜ\s]/g, '').trim();
+        if (cleanName.length < 3 || cleanName.split(/\s+/).length < 2) {
+          retryInvalid([{ label: 'Ayşe Yılmaz', value: 'Ayşe Yılmaz' }]);
+          return;
+        }
+        voiceFlow.data.name = cleanName;
         voiceFlow.step = 'phone';
         updateFormInputs();
-        askBot(`Teşekkürler ${text}. Cep telefonu numaranızı söyler misiniz?`, [
+        askBot(`Teşekkürler ${cleanName}. Şimdi cep telefonu numaranız kutucuğu için numaranızı söyler misiniz?`, [
           { label: '0532 555 44 33', value: '0532 555 44 33' }
         ]);
         return;
       }
 
       if (voiceFlow.step === 'phone') {
-        voiceFlow.data.phone = text;
+        const digits = normalizeSpokenPhone(text);
+        if (digits.length < 10 || digits.length > 13) {
+          retryInvalid([{ label: '0532 555 44 33', value: '0532 555 44 33' }]);
+          return;
+        }
+        voiceFlow.data.phone = digits;
         voiceFlow.step = 'email';
         updateFormInputs();
-        askBot('E-posta adresiniz nedir?', [
+        askBot('Teşekkürler. Şimdi e-posta adresiniz kutucuğu için e-posta adresinizi söyler misiniz?', [
           { label: 'musteri@gmail.com', value: 'musteri@gmail.com' },
           { label: 'ayse.yilmaz@gmail.com', value: 'ayse.yilmaz@gmail.com' }
         ]);
@@ -863,10 +936,15 @@
       }
 
       if (voiceFlow.step === 'email') {
-        voiceFlow.data.email = text;
+        const normEmail = normalizeSpokenEmail(text);
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normEmail)) {
+          retryInvalid([{ label: 'musteri@gmail.com', value: 'musteri@gmail.com' }]);
+          return;
+        }
+        voiceFlow.data.email = normEmail;
         voiceFlow.step = 'model';
         updateFormInputs();
-        askBot('Cep telefonu modeliniz nedir?', [
+        askBot('Teşekkürler. Şimdi telefon modeli kutucuğu için cep telefonu modelinizi söyler misiniz?', [
           { label: 'iPhone 15 Pro', value: 'iPhone 15 Pro' },
           { label: 'Samsung Galaxy S24', value: 'Samsung Galaxy S24' }
         ]);
@@ -874,16 +952,23 @@
       }
 
       if (voiceFlow.step === 'model') {
+        if (text.length < 2) {
+          retryInvalid([
+            { label: 'iPhone 15 Pro', value: 'iPhone 15 Pro' },
+            { label: 'Samsung Galaxy S24', value: 'Samsung Galaxy S24' }
+          ]);
+          return;
+        }
         voiceFlow.data.model = text;
         voiceFlow.step = 'detail';
         updateFormInputs();
         if (voiceFlow.service === 'teknik') {
-          askBot('Cep telefonunuzla ilgili hangi sorunu yaşıyorsunuz?', [
+          askBot('Şimdi sorun detayı kutucuğu için cep telefonunuzla ilgili hangi sorunu yaşadığınızı söyler misiniz?', [
             { label: 'Ekran kırıldı', value: 'Ekran kırıldı, dokunmatik basmıyor' },
             { label: 'Batarya çabuk bitiyor', value: 'Batarya çabuk bitiyor ve ısınıyor' }
           ]);
         } else {
-          askBot('Hangi ürün veya aksesuara ihtiyacınız var?', [
+          askBot('Şimdi ürün talebi kutucuğu için hangi ürün veya aksesuara ihtiyacınız olduğunu söyler misiniz?', [
             { label: 'MagSafe Kılıf', value: 'MagSafe Kılıf' },
             { label: 'Type-C Hızlı Şarj', value: 'Type-C Hızlı Şarj Başlığı' },
             { label: 'Kırılmaz Cam', value: 'Kırılmaz Ekran Koruyucu' }
@@ -893,6 +978,10 @@
       }
 
       if (voiceFlow.step === 'detail') {
+        if (text.length < 3) {
+          retryInvalid();
+          return;
+        }
         voiceFlow.data.detail = text;
         if (voiceFlow.service === 'aksesuar') {
           const match = findBestShelfMatch(voiceFlow.data.model + ' ' + text);
@@ -1057,7 +1146,8 @@
       document.getElementById('dlVcfBtn').onclick = () => downloadVCard(rec);
       if (window.lucide) lucide.createIcons();
 
-      askBot('Kaydınız başarıyla tamamlandı! Rehber kartınız ve WhatsApp Business bilgilendirme mesajınız hazırlandı.');
+      voiceFlow.step = 'done';
+      askBot('Kaydınız başarıyla tamamlandı! Rehber kartınız ve WhatsApp Business bilgilendirme mesajınız hazırlandı.', [], false);
       showToast('Müşteri kaydı başarıyla kaydedildi.');
     }
 
@@ -1415,6 +1505,20 @@
       document.getElementById('liveTimestamp').textContent = formatNowTR();
       switchTab('kiosk');
       if (window.lucide) lucide.createIcons();
+      // Uygulama açılır açılmaz sesli asistanı başlat
+      setTimeout(() => {
+        if (!voiceFlow.active) startVoiceRegistration();
+      }, 400);
+      // Tarayıcı/WebView ilk dokunuştan önce sesi kısıtlarsa ilk dokunuşta otomatik tekrar oku
+      const unlockAudio = () => {
+        if (voiceFlow.active && voiceFlow.step === 'service') {
+          speakText('Hoş geldiniz. Teknik Servis için mi yoksa Aksesuar ve diğer ihtiyaçlarınız için mi mağazamıza geldiniz?', () => {
+            if (autoListen && voiceFlow.active && voiceFlow.step === 'service') listenForCurrentStep();
+          });
+        }
+      };
+      document.body.addEventListener('click', unlockAudio, { once: true });
+      document.body.addEventListener('touchstart', unlockAudio, { once: true });
     });
   </script>
 </body>
