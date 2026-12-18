@@ -392,6 +392,14 @@
                 Ekle
               </button>
             </div>
+            <div class="mt-2.5 flex flex-wrap items-center gap-2.5">
+              <label class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-xs font-medium text-slate-700 cursor-pointer">
+                <i data-lucide="image-plus" class="w-4 h-4 text-teal-600"></i>
+                <span>Ürün / Raf Görseli Seç (İsteğe Bağlı)</span>
+                <input id="newShelfImageInput" type="file" accept="image/*" class="hidden" onchange="handleImageUpload(this, 'shelf')" />
+              </label>
+              <span id="newShelfImageName" class="text-[11px] text-slate-500">Görsel seçilmedi</span>
+            </div>
           </div>
           <div id="adminShelfList" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3"></div>
         </div>
@@ -407,11 +415,17 @@
             </div>
             <div class="mt-2.5 flex flex-col sm:flex-row gap-2.5">
               <input id="newCampDesc" type="text" placeholder="Kampanya açıklaması..." class="flex-1 px-3 py-2 rounded-xl border border-slate-300 text-xs" />
+              <label class="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-xs font-medium text-slate-700 cursor-pointer shrink-0">
+                <i data-lucide="image-plus" class="w-4 h-4 text-indigo-600"></i>
+                <span>Görsel Ekle</span>
+                <input id="newCampImageInput" type="file" accept="image/*" class="hidden" onchange="handleImageUpload(this, 'campaign')" />
+              </label>
               <button onclick="addCampaign()" class="px-5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold flex items-center justify-center gap-1.5">
                 <i data-lucide="plus" class="w-4 h-4"></i>
                 Yayınla
               </button>
             </div>
+            <p id="newCampImageName" class="text-[11px] text-slate-500 mt-1.5">Görsel seçilmedi</p>
           </div>
           <div id="adminCampaignList" class="space-y-2.5"></div>
         </div>
@@ -527,6 +541,37 @@
     let wakeActive = false;
     let stepRecognition = null;
     let lastShelfHighlightId = null;
+    let pendingShelfImage = '';
+    let pendingCampImage = '';
+
+    function handleImageUpload(input, target) {
+      const file = input.files && input.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const img = new Image();
+        img.onload = () => {
+          const maxW = 640;
+          const scale = img.width > maxW ? (maxW / img.width) : 1;
+          const canvas = document.createElement('canvas');
+          canvas.width = Math.round(img.width * scale);
+          canvas.height = Math.round(img.height * scale);
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+          const dataUrl = canvas.toDataURL('image/jpeg', 0.78);
+          if (target === 'shelf') {
+            pendingShelfImage = dataUrl;
+            document.getElementById('newShelfImageName').textContent = 'Seçildi: ' + file.name;
+          } else {
+            pendingCampImage = dataUrl;
+            document.getElementById('newCampImageName').textContent = 'Seçildi: ' + file.name;
+          }
+          showToast('Görsel yüklendi, eklerken kaydedilecek.');
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
 
     function loadState() {
       try {
@@ -1034,6 +1079,7 @@
         const card = document.createElement('div');
         card.className = 'p-4 rounded-xl border-2 transition bg-white ' + (isMatch ? 'shelf-highlight' : 'border-slate-200 hover:border-slate-300');
         card.innerHTML = `
+          ${item.image ? `<img src="${item.image}" alt="${item.product}" class="w-full h-32 object-cover rounded-lg mb-2.5 border border-slate-100" />` : ''}
           <div class="flex items-center justify-between gap-2 mb-2">
             <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-indigo-50 text-indigo-700">${item.shelf}</span>
             <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-teal-50 text-teal-700">${item.row}</span>
@@ -1069,6 +1115,7 @@
         el.className = 'glass-card p-5 flex flex-col justify-between';
         el.innerHTML = `
           <div>
+            ${c.image ? `<img src="${c.image}" alt="${c.title}" class="w-full h-36 object-cover rounded-xl mb-3 border border-slate-100" />` : ''}
             <span class="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-teal-50 text-teal-700 mb-2.5">${c.badge}</span>
             <h3 class="text-base font-bold text-slate-800 mb-1.5">${c.title}</h3>
             <p class="text-xs text-slate-600 leading-relaxed">${c.desc}</p>
@@ -1277,7 +1324,10 @@
       const product = document.getElementById('newProdName').value.trim();
       const model = document.getElementById('newProdModel').value.trim();
       if (!shelf || !row || !product) { showToast('Raf, sıra ve ürün adı zorunludur.'); return; }
-      state.shelves.push({ id: 's-' + Date.now(), shelf, row, product, model: model || 'Evrensel' });
+      state.shelves.push({ id: 's-' + Date.now(), shelf, row, product, model: model || 'Evrensel', image: pendingShelfImage || '' });
+      pendingShelfImage = '';
+      document.getElementById('newShelfImageInput').value = '';
+      document.getElementById('newShelfImageName').textContent = 'Görsel seçilmedi';
       saveState();
       ['newShelfName','newRowNum','newProdName','newProdModel'].forEach(id => document.getElementById(id).value = '');
       renderAdminShelves();
@@ -1319,7 +1369,10 @@
       const validUntil = document.getElementById('newCampDate').value.trim() || 'Sınırlı Süre';
       const desc = document.getElementById('newCampDesc').value.trim();
       if (!title || !desc) { showToast('Başlık ve açıklama girin.'); return; }
-      state.campaigns.unshift({ id: 'c-' + Date.now(), title, badge, validUntil, desc });
+      state.campaigns.unshift({ id: 'c-' + Date.now(), title, badge, validUntil, desc, image: pendingCampImage || '' });
+      pendingCampImage = '';
+      document.getElementById('newCampImageInput').value = '';
+      document.getElementById('newCampImageName').textContent = 'Görsel seçilmedi';
       saveState();
       ['newCampTitle','newCampBadge','newCampDate','newCampDesc'].forEach(id => document.getElementById(id).value = '');
       renderAdminCampaigns();
