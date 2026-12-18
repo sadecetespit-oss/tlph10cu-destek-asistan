@@ -23,13 +23,28 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
 
-      - name: Prepare www folder and sync Android
+      - name: Prepare www folder, sync Android and add permissions
         run: |
           mkdir -p www
-          cp index.html www/index.html
+          if [ -f index.html ]; then cp index.html www/index.html; fi
           npm install
           npx cap add android
           npx cap sync android
+          python3 - << 'PY'
+          p = 'android/app/src/main/AndroidManifest.xml'
+          txt = open(p, 'r', encoding='utf-8').read()
+          perms = '''
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
+    <uses-permission android:name="android.permission.READ_MEDIA_IMAGES" />
+    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="32" />
+    <uses-permission android:name="android.permission.CAMERA" />
+'''
+          if 'android.permission.RECORD_AUDIO' not in txt:
+              txt = txt.replace('</manifest>', perms + '</manifest>')
+              open(p, 'w', encoding='utf-8').write(txt)
+          print('Permissions injected into AndroidManifest.xml')
+          PY
 
       - name: Build Debug APK
         working-directory: android
