@@ -239,6 +239,15 @@
             </div>
           </div>
 
+          <!-- Matched Accessory Visual Showcase -->
+          <div id="aksesuarMatchCard" class="hidden glass-card p-5 border-indigo-200 bg-indigo-50/30 fade-in">
+            <h3 class="text-sm font-bold text-indigo-900 flex items-center gap-2 mb-3">
+              <i data-lucide="shopping-bag" class="w-4 h-4 text-indigo-600"></i>
+              Mağazamızdaki İlgili Ürünler
+            </h3>
+            <div id="aksesuarMatchList" class="grid grid-cols-1 gap-3"></div>
+          </div>
+
           <!-- Post-Save Action Output -->
           <div id="postSaveCard" class="hidden glass-card p-5 border-teal-200 bg-teal-50/40 fade-in">
             <h3 class="text-sm font-bold text-teal-900 flex items-center gap-2 mb-2">
@@ -259,9 +268,14 @@
             <h2 class="text-lg font-bold text-slate-800">Mağaza Raf & Ürün Rehberi</h2>
             <p class="text-xs text-slate-500">Telefon modelinizi veya aradığınız ürünü yazın, hangi raf ve sırada olduğunu hemen görün.</p>
           </div>
-          <div class="relative w-full sm:w-72">
-            <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
-            <input id="shelfSearchInput" type="text" oninput="renderShelfMap()" placeholder="Örn: iPhone 15 kılıf, Type-C şarj..." class="w-full pl-9 pr-3 py-2 rounded-xl border border-slate-300 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-teal-500" />
+          <div class="flex flex-col sm:flex-row gap-2 w-full sm:w-auto">
+            <select id="shelfCategoryFilter" onchange="renderShelfMap()" class="px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-teal-500">
+              <option value="all">Tüm Kategoriler</option>
+            </select>
+            <div class="relative w-full sm:w-64">
+              <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+              <input id="shelfSearchInput" type="text" oninput="renderShelfMap()" placeholder="Model veya ürün ara..." class="w-full pl-9 pr-3 py-2 rounded-xl border border-slate-300 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-teal-500" />
+            </div>
           </div>
         </div>
 
@@ -387,16 +401,56 @@
         <!-- Admin Subtab 2: Shelf Editor -->
         <div id="admintab-shelfEditor" class="admin-panel hidden glass-card p-5 space-y-5">
           <div>
-            <h3 class="text-sm font-bold text-slate-800 mb-3">Yeni Raf / Ürün Ekle</h3>
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5">
-              <input id="newShelfName" type="text" placeholder="Raf (Örn: A Rafı)" class="px-3 py-2 rounded-xl border border-slate-300 text-xs" />
-              <input id="newRowNum" type="text" placeholder="Sıra (Örn: 2. Sıra)" class="px-3 py-2 rounded-xl border border-slate-300 text-xs" />
-              <input id="newProdName" type="text" placeholder="Ürün Adı (Örn: MagSafe Kılıf)" class="px-3 py-2 rounded-xl border border-slate-300 text-xs" />
-              <input id="newProdModel" type="text" placeholder="Uyumlu Model (Örn: iPhone 15)" class="px-3 py-2 rounded-xl border border-slate-300 text-xs" />
-              <button onclick="addShelfProduct()" class="px-4 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-semibold flex items-center justify-center gap-1.5">
-                <i data-lucide="plus" class="w-4 h-4"></i>
-                Ekle
-              </button>
+            <h3 class="text-sm font-bold text-slate-800 mb-3">Kategori, Model ve Raf Seçerek Ürün Ekle</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
+              <div>
+                <label class="text-[11px] font-medium text-slate-500 block mb-1">Kategori</label>
+                <select id="newCatSelect" onchange="updateSubcatOptions()" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs"></select>
+              </div>
+              <div>
+                <label class="text-[11px] font-medium text-slate-500 block mb-1">Alt Başlık</label>
+                <select id="newSubcatSelect" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs"></select>
+              </div>
+              <div>
+                <label class="text-[11px] font-medium text-slate-500 block mb-1">Telefon Markası</label>
+                <select id="newBrandSelect" onchange="updateModelOptions()" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs"></select>
+              </div>
+              <div>
+                <label class="text-[11px] font-medium text-slate-500 block mb-1">Telefon Modeli</label>
+                <select id="newModelSelect" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs"></select>
+              </div>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 mt-2.5">
+              <div>
+                <label class="text-[11px] font-medium text-slate-500 block mb-1">Raf</label>
+                <select id="newShelfName" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs">
+                  <option value="A Rafı">A Rafı</option>
+                  <option value="B Rafı">B Rafı</option>
+                  <option value="C Rafı">C Rafı</option>
+                  <option value="D Rafı">D Rafı</option>
+                  <option value="E Rafı">E Rafı</option>
+                </select>
+              </div>
+              <div>
+                <label class="text-[11px] font-medium text-slate-500 block mb-1">Sıra</label>
+                <select id="newRowNum" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs">
+                  <option value="1. Sıra">1. Sıra</option>
+                  <option value="2. Sıra">2. Sıra</option>
+                  <option value="3. Sıra">3. Sıra</option>
+                  <option value="4. Sıra">4. Sıra</option>
+                  <option value="5. Sıra">5. Sıra</option>
+                </select>
+              </div>
+              <div>
+                <label class="text-[11px] font-medium text-slate-500 block mb-1">Ürün Adı (Özel not / renk)</label>
+                <input id="newProdName" type="text" placeholder="Örn: Siyah Mat MagSafe" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs" />
+              </div>
+              <div class="flex items-end">
+                <button onclick="addShelfProduct()" class="w-full px-4 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-semibold flex items-center justify-center gap-1.5">
+                  <i data-lucide="plus" class="w-4 h-4"></i>
+                  Ürünü Kaydet
+                </button>
+              </div>
             </div>
             <div class="mt-2.5 flex flex-wrap items-center gap-2.5">
               <label class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-xs font-medium text-slate-700 cursor-pointer">
@@ -508,12 +562,12 @@
         }
       ],
       shelves: [
-        { id: 's1', shelf: 'A Rafı', row: '1. Sıra', product: 'Silikon & MagSafe Kılıf', model: 'iPhone 14 / 15 / 16' },
-        { id: 's2', shelf: 'A Rafı', row: '2. Sıra', product: 'Hayalet & Kırılmaz Ekran Koruyucu', model: 'iPhone 13 / 14 / 15' },
-        { id: 's3', shelf: 'B Rafı', row: '1. Sıra', product: 'Şeffaf Kılıf & Kamera Lens Koruyucu', model: 'Samsung Galaxy S23 / S24' },
-        { id: 's4', shelf: 'B Rafı', row: '2. Sıra', product: 'Type-C Hızlı Şarj Başlığı & Kablo', model: 'Samsung / Xiaomi / Tüm Modeller' },
-        { id: 's5', shelf: 'C Rafı', row: '1. Sıra', product: 'Kablosuz Kulaklık & Powerbank', model: 'Evrensel / Bluetooth' },
-        { id: 's6', shelf: 'C Rafı', row: '2. Sıra', product: 'Araç İçi Telefon Tutucu & Tripod', model: 'Evrensel' }
+        { id: 's1', category: 'Kılıf & Koruma', subcategory: 'MagSafe Kılıf', brand: 'Apple iPhone', shelf: 'A Rafı', row: '1. Sıra', product: 'Silikon & MagSafe Kılıf', model: 'iPhone 14 / 15 / 16' },
+        { id: 's2', category: 'Ekran & Kamera Koruyucu', subcategory: 'Hayalet (Privacy) Cam', brand: 'Apple iPhone', shelf: 'A Rafı', row: '2. Sıra', product: 'Hayalet & Kırılmaz Ekran Koruyucu', model: 'iPhone 13 / 14 / 15' },
+        { id: 's3', category: 'Kılıf & Koruma', subcategory: 'Şeffaf Kılıf', brand: 'Samsung Galaxy', shelf: 'B Rafı', row: '1. Sıra', product: 'Şeffaf Kılıf & Kamera Lens Koruyucu', model: 'Samsung Galaxy S23 / S24' },
+        { id: 's4', category: 'Şarj & Kablo', subcategory: 'Type-C Hızlı Şarj Başlığı', brand: 'Tümü / Evrensel', shelf: 'B Rafı', row: '2. Sıra', product: 'Type-C Hızlı Şarj Başlığı & Kablo', model: 'Evrensel (Tüm Modeller)' },
+        { id: 's5', category: 'Ses & Kulaklık', subcategory: 'Bluetooth Kulaklık (TWS)', brand: 'Tümü / Evrensel', shelf: 'C Rafı', row: '1. Sıra', product: 'Kablosuz Kulaklık & Powerbank', model: 'Evrensel (Tüm Modeller)' },
+        { id: 's6', category: 'Araç & Masaüstü Aksesuar', subcategory: 'Araç İçi Telefon Tutucu', brand: 'Tümü / Evrensel', shelf: 'C Rafı', row: '2. Sıra', product: 'Araç İçi Telefon Tutucu & Tripod', model: 'Evrensel (Tüm Modeller)' }
       ],
       campaigns: [
         {
@@ -546,6 +600,76 @@
     let wakeRecognition = null;
     let wakeActive = false;
     let stepRecognition = null;
+    const CATALOG_CATEGORIES = {
+      'Kılıf & Koruma': ['Silikon Kılıf', 'MagSafe Kılıf', 'Şeffaf Kılıf', 'Darbe Emici / Tank Kılıf', 'Deri / Cüzdan Kılıf'],
+      'Ekran & Kamera Koruyucu': ['Standart Kırılmaz Cam', 'Hayalet (Privacy) Cam', 'Nano Esnek Cam', 'Kamera Lens Koruyucu'],
+      'Şarj & Kablo': ['Type-C Hızlı Şarj Başlığı', 'Lightning Kablo', 'Type-C Kablo', 'Kablosuz Şarj Standı'],
+      'Ses & Kulaklık': ['Bluetooth Kulaklık (TWS)', 'Kablolu Kulaklık', 'Taşınabilir Hoparlör'],
+      'Güç & Powerbank': ['MagSafe Powerbank', '10.000 mAh Powerbank', '20.000+ mAh Powerbank'],
+      'Araç & Masaüstü Aksesuar': ['Araç İçi Telefon Tutucu', 'Masaüstü Stand', 'Tripod / Selfie Çubuğu'],
+      'Diğer': ['Temizlik Seti', 'Kartlık / Stand', 'Akıllı Saat Kordonu']
+    };
+
+    const CATALOG_MODELS = {
+      'Tümü / Evrensel': ['Evrensel (Tüm Modeller)'],
+      'Apple iPhone': ['Tüm iPhone Modelleri', 'iPhone 16 Pro Max', 'iPhone 16 Pro', 'iPhone 16', 'iPhone 15 Pro Max', 'iPhone 15 Pro', 'iPhone 15', 'iPhone 14 Pro Max', 'iPhone 14 Pro', 'iPhone 14', 'iPhone 13', 'iPhone 12', 'iPhone 11'],
+      'Samsung Galaxy': ['Tüm Samsung Modelleri', 'Galaxy S24 Ultra', 'Galaxy S24', 'Galaxy S23 Ultra', 'Galaxy S23', 'Galaxy A55', 'Galaxy A35', 'Galaxy A54', 'Galaxy A34'],
+      'Xiaomi / Redmi': ['Tüm Xiaomi Modelleri', 'Xiaomi 14', 'Redmi Note 13 Pro', 'Redmi Note 13', 'Redmi Note 12', 'Poco X6 Pro'],
+      'Oppo / Realme': ['Tüm Oppo/Realme Modelleri', 'Reno 11', 'A78', 'Realme 11'],
+      'Huawei': ['Tüm Huawei Modelleri', 'P60 Pro', 'Nova 11']
+    };
+
+    function initCatalogSelects() {
+      const catSel = document.getElementById('newCatSelect');
+      const filtSel = document.getElementById('shelfCategoryFilter');
+      const brandSel = document.getElementById('newBrandSelect');
+      if (catSel && !catSel.options.length) {
+        Object.keys(CATALOG_CATEGORIES).forEach(cat => {
+          const o = document.createElement('option');
+          o.value = cat; o.textContent = cat;
+          catSel.appendChild(o);
+        });
+        updateSubcatOptions();
+      }
+      if (filtSel && filtSel.options.length <= 1) {
+        Object.keys(CATALOG_CATEGORIES).forEach(cat => {
+          const o = document.createElement('option');
+          o.value = cat; o.textContent = cat;
+          filtSel.appendChild(o);
+        });
+      }
+      if (brandSel && !brandSel.options.length) {
+        Object.keys(CATALOG_MODELS).forEach(b => {
+          const o = document.createElement('option');
+          o.value = b; o.textContent = b;
+          brandSel.appendChild(o);
+        });
+        updateModelOptions();
+      }
+    }
+
+    function updateSubcatOptions() {
+      const cat = document.getElementById('newCatSelect').value;
+      const subSel = document.getElementById('newSubcatSelect');
+      subSel.innerHTML = '';
+      (CATALOG_CATEGORIES[cat] || []).forEach(sub => {
+        const o = document.createElement('option');
+        o.value = sub; o.textContent = sub;
+        subSel.appendChild(o);
+      });
+    }
+
+    function updateModelOptions() {
+      const brand = document.getElementById('newBrandSelect').value;
+      const modSel = document.getElementById('newModelSelect');
+      modSel.innerHTML = '';
+      (CATALOG_MODELS[brand] || []).forEach(m => {
+        const o = document.createElement('option');
+        o.value = m; o.textContent = m;
+        modSel.appendChild(o);
+      });
+    }
+
     let autoListen = true;
     let lastShelfHighlightId = null;
     let pendingShelfImage = '';
@@ -788,6 +912,7 @@
       };
       document.getElementById('kioskIdle').classList.add('hidden');
       document.getElementById('kioskDialog').classList.remove('hidden');
+      document.getElementById('aksesuarMatchCard').classList.add('hidden');
       document.getElementById('postSaveCard').classList.add('hidden');
       document.getElementById('approvalBanner').classList.add('hidden');
       document.getElementById('chatLog').innerHTML = '';
@@ -816,6 +941,7 @@
       voiceFlow = { active: false, step: null, service: null, data: { name: '', phone: '', email: '', model: '', detail: '', shelfMatch: '' } };
       document.getElementById('kioskIdle').classList.remove('hidden');
       document.getElementById('kioskDialog').classList.add('hidden');
+      document.getElementById('aksesuarMatchCard').classList.add('hidden');
       document.getElementById('postSaveCard').classList.add('hidden');
       document.getElementById('approvalBanner').classList.add('hidden');
       document.getElementById('fEmailWrap').classList.remove('hidden');
@@ -1048,6 +1174,28 @@
           document.getElementById('formBadge').className = 'text-[11px] px-2.5 py-0.5 rounded-full bg-indigo-100 text-indigo-800 font-medium';
           updateFormInputs();
           if (stepRecognition) { try { stepRecognition.stop(); } catch (e) {} }
+          const matches = findAllShelfMatches(voiceFlow.data.model + ' ' + text);
+          const matchCard = document.getElementById('aksesuarMatchCard');
+          const matchList = document.getElementById('aksesuarMatchList');
+          if (matches.length > 0) {
+            matchCard.classList.remove('hidden');
+            matchList.innerHTML = matches.map(m => `
+              <div class="p-3 rounded-xl bg-white border border-indigo-100 flex items-center gap-3">
+                ${m.image ? `<img src="${m.image}" alt="${m.product}" class="w-16 h-16 object-cover rounded-lg border border-slate-200 shrink-0" />` : `<div class="w-16 h-16 rounded-lg bg-indigo-50 text-indigo-500 flex items-center justify-center shrink-0"><i data-lucide="package" class="w-6 h-6"></i></div>`}
+                <div class="min-w-0">
+                  <div class="flex flex-wrap gap-1 mb-1">
+                    <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-indigo-50 text-indigo-700">${m.shelf} • ${m.row}</span>
+                    ${m.category ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-medium bg-slate-100 text-slate-600">${m.category}</span>` : ''}
+                  </div>
+                  <div class="text-xs font-bold text-slate-800 truncate">${m.product}</div>
+                  <div class="text-[11px] text-slate-500 truncate">${m.model}</div>
+                </div>
+              </div>
+            `).join('');
+            if (window.lucide) lucide.createIcons();
+          } else {
+            matchCard.classList.add('hidden');
+          }
           if (match) {
             askBot(`Aradığınız ürün (${match.product}) mağazamızın ${match.shelf}, ${match.row} bölümünde yer alıyor.`, [
               { label: 'Rafı Göster', value: 'rafı göster' }
@@ -1107,17 +1255,22 @@
       document.getElementById('liveTimestamp').textContent = formatNowTR();
     }
 
-    function findBestShelfMatch(query) {
+    function findAllShelfMatches(query) {
       const q = query.toLowerCase().split(/\s+/).filter(w => w.length > 1);
-      let best = null;
-      let bestScore = 0;
+      const scored = [];
       state.shelves.forEach(s => {
-        const hay = (s.product + ' ' + s.model + ' ' + s.shelf).toLowerCase();
+        const hay = `${s.product || ''} ${s.model || ''} ${s.shelf || ''} ${s.category || ''} ${s.subcategory || ''} ${s.brand || ''}`.toLowerCase();
         let score = 0;
         q.forEach(tok => { if (hay.includes(tok)) score += 1; });
-        if (score > bestScore) { bestScore = score; best = s; }
+        if (score > 0) scored.push({ item: s, score });
       });
-      return best;
+      scored.sort((a, b) => b.score - a.score);
+      return scored.slice(0, 4).map(x => x.item);
+    }
+
+    function findBestShelfMatch(query) {
+      const all = findAllShelfMatches(query);
+      return all.length ? all[0] : null;
     }
 
     function cleanWhatsAppPhone(phone) {
@@ -1217,7 +1370,9 @@
 
     // ---------- SHELF MAP ----------
     function renderShelfMap() {
+      initCatalogSelects();
       const q = (document.getElementById('shelfSearchInput').value || '').trim().toLowerCase();
+      const catFilter = document.getElementById('shelfCategoryFilter') ? document.getElementById('shelfCategoryFilter').value : 'all';
       const grid = document.getElementById('shelfGrid');
       const banner = document.getElementById('shelfMatchBanner');
       grid.innerHTML = '';
@@ -1226,18 +1381,20 @@
       const firstMatches = [];
 
       state.shelves.forEach(item => {
-        const hay = `${item.shelf} ${item.row} ${item.product} ${item.model}`.toLowerCase();
+        if (catFilter !== 'all' && (item.category || 'Diğer') !== catFilter) return;
+        const hay = `${item.shelf} ${item.row} ${item.product} ${item.model} ${item.category || ''} ${item.subcategory || ''} ${item.brand || ''}`.toLowerCase();
         const isMatch = q ? q.split(/\s+/).some(t => t.length > 1 && hay.includes(t)) : (item.id === lastShelfHighlightId);
         if (isMatch && q) { matchedCount++; firstMatches.push(`${item.shelf} • ${item.row}`); }
 
         const card = document.createElement('div');
         card.className = 'p-4 rounded-xl border-2 transition bg-white ' + (isMatch ? 'shelf-highlight' : 'border-slate-200 hover:border-slate-300');
         card.innerHTML = `
-          ${item.image ? `<img src="${item.image}" alt="${item.product}" class="w-full h-32 object-cover rounded-lg mb-2.5 border border-slate-100" />` : ''}
-          <div class="flex items-center justify-between gap-2 mb-2">
+          ${item.image ? `<img src="${item.image}" alt="${item.product}" class="w-full h-36 object-cover rounded-lg mb-2.5 border border-slate-100" />` : ''}
+          <div class="flex flex-wrap items-center justify-between gap-1.5 mb-2">
             <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-indigo-50 text-indigo-700">${item.shelf}</span>
             <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-teal-50 text-teal-700">${item.row}</span>
           </div>
+          ${item.category ? `<div class="text-[10px] font-semibold text-slate-400 uppercase tracking-wide mb-0.5">${item.category}${item.subcategory ? ' • ' + item.subcategory : ''}</div>` : ''}
           <h3 class="text-sm font-bold text-slate-800">${item.product}</h3>
           <p class="text-xs text-slate-500 mt-1">Uyumlu: ${item.model}</p>
         `;
@@ -1473,34 +1630,52 @@
     }
 
     function addShelfProduct() {
-      const shelf = document.getElementById('newShelfName').value.trim();
-      const row = document.getElementById('newRowNum').value.trim();
-      const product = document.getElementById('newProdName').value.trim();
-      const model = document.getElementById('newProdModel').value.trim();
-      if (!shelf || !row || !product) { showToast('Raf, sıra ve ürün adı zorunludur.'); return; }
-      state.shelves.push({ id: 's-' + Date.now(), shelf, row, product, model: model || 'Evrensel', image: pendingShelfImage || '' });
+      const category = document.getElementById('newCatSelect').value;
+      const subcategory = document.getElementById('newSubcatSelect').value;
+      const brand = document.getElementById('newBrandSelect').value;
+      const model = document.getElementById('newModelSelect').value;
+      const shelf = document.getElementById('newShelfName').value;
+      const row = document.getElementById('newRowNum').value;
+      const customName = document.getElementById('newProdName').value.trim();
+      const product = customName ? `${subcategory} (${customName})` : subcategory;
+      state.shelves.unshift({
+        id: 's-' + Date.now(),
+        category,
+        subcategory,
+        brand,
+        shelf,
+        row,
+        product,
+        model: model || 'Evrensel (Tüm Modeller)',
+        image: pendingShelfImage || ''
+      });
       pendingShelfImage = '';
       document.getElementById('newShelfImageInput').value = '';
       document.getElementById('newShelfImageName').textContent = 'Görsel seçilmedi';
+      document.getElementById('newProdName').value = '';
       saveState();
-      ['newShelfName','newRowNum','newProdName','newProdModel'].forEach(id => document.getElementById(id).value = '');
       renderAdminShelves();
-      showToast('Raf ürünü eklendi.');
+      showToast('Ürün kategori ve rafıyla kaydedildi.');
     }
 
     function renderAdminShelves() {
+      initCatalogSelects();
       const box = document.getElementById('adminShelfList');
       box.innerHTML = '';
       state.shelves.forEach(s => {
         const div = document.createElement('div');
-        div.className = 'p-3.5 rounded-xl border border-slate-200 bg-slate-50 flex items-start justify-between gap-2';
+        div.className = 'p-3.5 rounded-xl border border-slate-200 bg-slate-50 flex items-start justify-between gap-2.5';
         div.innerHTML = `
-          <div>
-            <div class="text-[11px] font-bold text-indigo-700">${s.shelf} • ${s.row}</div>
-            <div class="text-xs font-semibold text-slate-800 mt-0.5">${s.product}</div>
-            <div class="text-[11px] text-slate-500">${s.model}</div>
+          <div class="flex items-start gap-2.5 min-w-0">
+            ${s.image ? `<img src="${s.image}" alt="${s.product}" class="w-12 h-12 rounded-lg object-cover border border-slate-200 shrink-0" />` : `<div class="w-12 h-12 rounded-lg bg-white border border-slate-200 flex items-center justify-center text-slate-400 shrink-0"><i data-lucide="image" class="w-5 h-5"></i></div>`}
+            <div class="min-w-0">
+              <div class="text-[11px] font-bold text-indigo-700">${s.shelf} • ${s.row}</div>
+              ${s.category ? `<div class="text-[10px] text-slate-500 truncate">${s.category}${s.subcategory ? ' / ' + s.subcategory : ''}</div>` : ''}
+              <div class="text-xs font-semibold text-slate-800 truncate">${s.product}</div>
+              <div class="text-[11px] text-slate-500 truncate">${s.model}</div>
+            </div>
           </div>
-          <button data-delshelf="${s.id}" class="text-rose-600 hover:bg-rose-50 p-1 rounded-lg">
+          <button data-delshelf="${s.id}" class="text-rose-600 hover:bg-rose-50 p-1 rounded-lg shrink-0">
             <i data-lucide="trash-2" class="w-4 h-4"></i>
           </button>
         `;
@@ -1566,6 +1741,7 @@
 
     // ---------- INIT ----------
     window.addEventListener('DOMContentLoaded', () => {
+      initCatalogSelects();
       document.getElementById('liveTimestamp').textContent = formatNowTR();
       switchTab('kiosk');
       if (window.lucide) lucide.createIcons();
