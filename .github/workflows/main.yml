@@ -23,8 +23,10 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
 
-      - name: Install dependencies and add Android platform
+      - name: Prepare www folder and sync Android
         run: |
+          mkdir -p www
+          cp index.html www/index.html
           npm install
           npx cap add android
           npx cap sync android
