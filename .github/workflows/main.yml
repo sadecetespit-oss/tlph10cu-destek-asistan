@@ -30,21 +30,7 @@ jobs:
           npm install
           npx cap add android
           npx cap sync android
-          python3 - << 'PY'
-          p = 'android/app/src/main/AndroidManifest.xml'
-          txt = open(p, 'r', encoding='utf-8').read()
-          perms = '''
-    <uses-permission android:name="android.permission.RECORD_AUDIO" />
-    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
-    <uses-permission android:name="android.permission.READ_MEDIA_IMAGES" />
-    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="32" />
-    <uses-permission android:name="android.permission.CAMERA" />
-'''
-          if 'android.permission.RECORD_AUDIO' not in txt:
-              txt = txt.replace('</manifest>', perms + '</manifest>')
-              open(p, 'w', encoding='utf-8').write(txt)
-          print('Permissions injected into AndroidManifest.xml')
-          PY
+          sed -i 's|</manifest>|<uses-permission android:name="android.permission.RECORD_AUDIO" />\n<uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />\n<uses-permission android:name="android.permission.READ_MEDIA_IMAGES" />\n<uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="32" />\n<uses-permission android:name="android.permission.CAMERA" />\n</manifest>|' android/app/src/main/AndroidManifest.xml
 
       - name: Build Debug APK
         working-directory: android
