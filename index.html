@@ -174,8 +174,8 @@
               <button id="micStepBtn" onclick="listenForCurrentStep()" class="shrink-0 w-11 h-11 rounded-xl bg-teal-600 hover:bg-teal-700 text-white flex items-center justify-center transition shadow-sm" title="Sesli Yanıtla">
                 <i data-lucide="mic" class="w-5 h-5"></i>
               </button>
-              <input id="dialogTextInput" type="text" placeholder="Cevabınızı yazın veya mikrofona konuşun..." class="flex-1 h-11 px-3.5 rounded-xl border border-slate-300 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-teal-500" onkeydown="if(event.key==='Enter') submitDialogInput()" />
-              <button onclick="submitDialogInput()" class="shrink-0 h-11 px-4 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-sm font-medium transition">
+              <input id="dialogTextInput" type="text" placeholder="Cevabınızı yazın veya konuşun..." class="flex-1 min-w-0 h-11 px-3 rounded-xl border border-slate-300 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-teal-500" onkeydown="if(event.key==='Enter') submitDialogInput()" />
+              <button onclick="submitDialogInput()" class="shrink-0 h-11 px-3.5 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-sm font-medium transition">
                 Gönder
               </button>
             </div>
@@ -209,7 +209,7 @@
                   <input id="fPhone" type="tel" oninput="syncFormFromInputs()" class="w-full px-3 py-2 rounded-lg bg-white border border-slate-200 text-xs focus:outline-none focus:ring-2 focus:ring-teal-500" placeholder="05XX..." />
                 </div>
               </div>
-              <div>
+              <div id="fEmailWrap">
                 <label class="text-xs text-slate-500 block mb-0.5">E-posta Adresi</label>
                 <input id="fEmail" type="email" oninput="syncFormFromInputs()" class="w-full px-3 py-2 rounded-lg bg-white border border-slate-200 text-xs focus:outline-none focus:ring-2 focus:ring-teal-500" placeholder="ornek@gmail.com" />
               </div>
@@ -818,6 +818,7 @@
       document.getElementById('kioskDialog').classList.add('hidden');
       document.getElementById('postSaveCard').classList.add('hidden');
       document.getElementById('approvalBanner').classList.add('hidden');
+      document.getElementById('fEmailWrap').classList.remove('hidden');
       document.getElementById('formBadge').textContent = 'Bekleniyor';
       document.getElementById('formBadge').className = 'text-[11px] px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600 font-medium';
       updateFormInputs();
@@ -905,6 +906,7 @@
           document.getElementById('formBadge').textContent = 'Teknik Servis Formu';
           document.getElementById('formBadge').className = 'text-[11px] px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 font-medium';
           document.getElementById('fDetailLabel').textContent = 'Cep Telefonu Sorunu';
+          document.getElementById('fEmailWrap').classList.remove('hidden');
           voiceFlow.step = 'name';
           askBot('Anlaşıldı, Teknik Servis formunuzu açtım. Adınız ve soyadınız kutucuğunu doldurmak için lütfen adınızı ve soyadınızı söyleyin.', [
             { label: 'Ayşe Yılmaz', value: 'Ayşe Yılmaz' },
@@ -915,6 +917,7 @@
           document.getElementById('formBadge').textContent = 'Aksesuar Formu';
           document.getElementById('formBadge').className = 'text-[11px] px-2.5 py-0.5 rounded-full bg-indigo-100 text-indigo-800 font-medium';
           document.getElementById('fDetailLabel').textContent = 'İhtiyaç Duyulan Ürün';
+          document.getElementById('fEmailWrap').classList.add('hidden');
           voiceFlow.step = 'name';
           askBot('Memnuniyetle, Aksesuar ve ürün talebi formunuzu açtım. Adınız ve soyadınız kutucuğunu doldurmak için lütfen adınızı ve soyadınızı söyleyin.', [
             { label: 'Zeynep Arslan', value: 'Zeynep Arslan' },
@@ -947,12 +950,22 @@
           return;
         }
         voiceFlow.data.phone = digits;
-        voiceFlow.step = 'email';
-        updateFormInputs();
-        askBot('Teşekkürler. Şimdi e-posta adresiniz kutucuğu için e-posta adresinizi söyler misiniz?', [
-          { label: 'musteri@gmail.com', value: 'musteri@gmail.com' },
-          { label: 'ayse.yilmaz@gmail.com', value: 'ayse.yilmaz@gmail.com' }
-        ]);
+        if (voiceFlow.service === 'aksesuar') {
+          voiceFlow.data.email = '';
+          voiceFlow.step = 'model';
+          updateFormInputs();
+          askBot('Teşekkürler. Şimdi telefon modeli kutucuğu için cep telefonu modelinizi söyler misiniz?', [
+            { label: 'iPhone 15 Pro', value: 'iPhone 15 Pro' },
+            { label: 'Samsung Galaxy S24', value: 'Samsung Galaxy S24' }
+          ]);
+        } else {
+          voiceFlow.step = 'email';
+          updateFormInputs();
+          askBot('Teşekkürler. Şimdi e-posta adresiniz kutucuğu için e-posta adresinizi söyler misiniz?', [
+            { label: 'musteri@gmail.com', value: 'musteri@gmail.com' },
+            { label: 'ayse.yilmaz@gmail.com', value: 'ayse.yilmaz@gmail.com' }
+          ]);
+        }
         return;
       }
 
@@ -1009,24 +1022,54 @@
           if (match) {
             voiceFlow.data.shelfMatch = `${match.shelf} • ${match.row}`;
             lastShelfHighlightId = match.id;
-            askBot(`Aradığınız ürün (${match.product}) mağazamızın ${match.shelf}, ${match.row} bölümünde yer alıyor. Şimdi sağdaki bilgilerinizi kontrol edip doğruysa “onaylıyorum” demeniz yeterli.`, [
-              { label: 'Onaylıyorum', value: 'onaylıyorum' },
-              { label: 'Rafı Göster', value: 'rafı göster' }
-            ]);
           } else {
             voiceFlow.data.shelfMatch = 'Yetkiliye yönlendirildi';
-            askBot('Bu ürünü doğrudan raflarımızda eşleştiremedim, mağaza yetkilimiz yardımcı olacak. Bilgilerinizi kontrol edip doğruysa “onaylıyorum” deyin.', [
-              { label: 'Onaylıyorum', value: 'onaylıyorum' }
-            ]);
           }
+          // Kayıt sessizce yönetici listesine eklenir (müşteriye "kaydınız yapıldı" denmez, WhatsApp mesajı atılmaz)
+          const ts = formatNowTR();
+          state.records.unshift({
+            id: 'rec-' + Date.now(),
+            service: 'aksesuar',
+            name: voiceFlow.data.name || '',
+            phone: voiceFlow.data.phone || '',
+            email: '',
+            model: voiceFlow.data.model || '',
+            detail: voiceFlow.data.detail || '',
+            shelfMatch: voiceFlow.data.shelfMatch,
+            timestamp: ts,
+            consent: false,
+            whatsappSent: false
+          });
+          saveState();
+          voiceFlow.step = 'done';
+          document.getElementById('approvalBanner').classList.add('hidden');
+          document.getElementById('postSaveCard').classList.add('hidden');
+          document.getElementById('formBadge').textContent = 'Yönlendirildi';
+          document.getElementById('formBadge').className = 'text-[11px] px-2.5 py-0.5 rounded-full bg-indigo-100 text-indigo-800 font-medium';
+          updateFormInputs();
+          if (stepRecognition) { try { stepRecognition.stop(); } catch (e) {} }
+          if (match) {
+            askBot(`Aradığınız ürün (${match.product}) mağazamızın ${match.shelf}, ${match.row} bölümünde yer alıyor.`, [
+              { label: 'Rafı Göster', value: 'rafı göster' }
+            ], false);
+          } else {
+            askBot('Bu ürünü doğrudan raflarımızda eşleştiremedim, mağaza yetkilimiz yardımcı olacak.', [], false);
+          }
+          return;
         } else {
           askBot('Bilgilerinizi sağdaki forma işledim. Kontrol edip kaydetmek ve WhatsApp bilgilendirmesi için lütfen “onaylıyorum” deyin.', [
             { label: 'Onaylıyorum', value: 'onaylıyorum' }
           ]);
+          voiceFlow.step = 'confirm';
+          document.getElementById('approvalBanner').classList.remove('hidden');
+          updateFormInputs();
+          return;
         }
-        voiceFlow.step = 'confirm';
-        document.getElementById('approvalBanner').classList.remove('hidden');
-        updateFormInputs();
+      }
+
+      if (voiceFlow.step === 'done' && lower.includes('raf')) {
+        document.getElementById('shelfSearchInput').value = voiceFlow.data.detail;
+        switchTab('shelves');
         return;
       }
 
@@ -1168,7 +1211,7 @@
       if (window.lucide) lucide.createIcons();
 
       voiceFlow.step = 'done';
-      askBot('Kaydınız başarıyla tamamlandı! Rehber kartınız ve WhatsApp Business bilgilendirme mesajınız hazırlandı.', [], false);
+      askBot('Verdiğiniz bilgiler için teşekkür ederim. İsteğinizi başarılı şekilde kaydettim. Lütfen bilgilerinizin doğruluğunu aşağıdaki kısımdan kontrol ediniz. WhatsApp bilgilendirme mesajınız tarafınıza gönderilmek üzere hazırlandı. İyi günler dilerim.', [], false);
       showToast('Müşteri kaydı başarıyla kaydedildi.');
     }
 
