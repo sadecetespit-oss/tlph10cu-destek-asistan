@@ -637,21 +637,39 @@
     function speakText(text, onDone) {
       let called = false;
       const finish = () => { if (!called) { called = true; if (typeof onDone === 'function') onDone(); } };
+      // 1. Android APK icinde yerel Capacitor TextToSpeech eklentisi varsa onu kullan
+      try {
+        const nativeTTS = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.TextToSpeech;
+        if (nativeTTS && typeof nativeTTS.speak === 'function') {
+          nativeTTS.speak({
+            text: text,
+            lang: 'tr-TR',
+            rate: 1.0,
+            pitch: 1.0,
+            volume: 1.0,
+            category: 'ambient'
+          }).then(() => setTimeout(finish, 250)).catch(() => setTimeout(finish, 250));
+          return;
+        }
+      } catch (e) {}
+      // 2. Tarayici Web SpeechSynthesis yedegi (Turkce ses secerek)
       try {
         if ('speechSynthesis' in window) {
           window.speechSynthesis.cancel();
           const u = new SpeechSynthesisUtterance(text);
           u.lang = 'tr-TR';
           u.rate = 1.0;
+          const voices = window.speechSynthesis.getVoices ? window.speechSynthesis.getVoices() : [];
+          const trVoice = voices.find(v => (v.lang || '').toLowerCase().startsWith('tr'));
+          if (trVoice) u.voice = trVoice;
           u.onend = () => setTimeout(finish, 250);
           u.onerror = () => setTimeout(finish, 250);
           window.speechSynthesis.speak(u);
-          // Fallback if browser suppresses onend (e.g. autoplay policy)
-          setTimeout(finish, Math.max(1800, text.length * 75));
+          setTimeout(finish, Math.max(2000, text.length * 75));
           return;
         }
       } catch (e) {}
-      setTimeout(finish, 300);
+      setTimeout(finish, 350);
     }
 
     // ---------- NAVIGATION ----------
@@ -775,8 +793,11 @@
       document.getElementById('chatLog').innerHTML = '';
       updateFormInputs();
 
-      const greeting = 'Hoş geldiniz. Teknik Servis için mi yoksa Aksesuar ve diğer ihtiyaçlarınız için mi mağazamıza geldiniz?';
-      addChatBubble('bot', greeting);
+      const introMsg = 'Hoş geldiniz size ben yardımcı olacağım. Lütfen sesli yanıt vererek sorularıma ve isteyeceğim bilgileri cevaplayınız.';
+      const serviceQ = 'Teknik Servis için mi yoksa Aksesuar ve diğer ihtiyaçlarınız için mi mağazamıza geldiniz?';
+      const fullGreeting = introMsg + ' ' + serviceQ;
+      addChatBubble('bot', introMsg);
+      addChatBubble('bot', serviceQ);
       setQuickReplies([
         { label: 'Teknik Servis', value: 'Teknik Servis' },
         { label: 'Aksesuar ve diğer ihtiyaçlar', value: 'Aksesuar' }
@@ -785,7 +806,7 @@
       if (preselectedService) {
         setTimeout(() => processDialogAnswer(preselectedService === 'teknik' ? 'Teknik Servis' : 'Aksesuar'), 350);
       } else {
-        speakText(greeting, () => {
+        speakText(fullGreeting, () => {
           if (autoListen && voiceFlow.active && voiceFlow.step === 'service') listenForCurrentStep();
         });
       }
@@ -1421,7 +1442,7 @@
       saveState();
       ['newShelfName','newRowNum','newProdName','newProdModel'].forEach(id => document.getElementById(id).value = '');
       renderAdminShelves();
-      showToast('Raf ürünü eklendi');
+      showToast('Raf ürünü eklendi.');
     }
 
     function renderAdminShelves() {
@@ -1512,7 +1533,7 @@
       // Tarayıcı/WebView ilk dokunuştan önce sesi kısıtlarsa ilk dokunuşta otomatik tekrar oku
       const unlockAudio = () => {
         if (voiceFlow.active && voiceFlow.step === 'service') {
-          speakText('Hoş geldiniz. Teknik Servis için mi yoksa Aksesuar ve diğer ihtiyaçlarınız için mi mağazamıza geldiniz?', () => {
+          speakText('Hoş geldiniz size ben yardımcı olacağım. Lütfen sesli yanıt vererek sorularıma ve isteyeceğim bilgileri cevaplayınız. Teknik Servis için mi yoksa Aksesuar ve diğer ihtiyaçlarınız için mi mağazamıza geldiniz?', () => {
             if (autoListen && voiceFlow.active && voiceFlow.step === 'service') listenForCurrentStep();
           });
         }
