@@ -23,7 +23,7 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
 
-      - name: Prepare www folder, sync Android and add permissions
+      - name: Prepare www folder, sync Android and add permissions        if [ -f assets/icon.png ]; then for d in android/app/src/main/res/mipmap-*; do cp assets/icon.png "$d/ic_launcher.png" && cp assets/icon.png "$d/ic_launcher_round.png"; done; fi
         run: |
           mkdir -p www
           if [ -f index.html ]; then cp index.html www/index.html; fi
