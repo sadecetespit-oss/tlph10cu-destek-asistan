@@ -112,13 +112,7 @@
     </nav>
   </header>
 
-  <!-- Info Banner -->
-  <div class="max-w-6xl w-full mx-auto px-4 sm:px-6 mt-4">
-    <div class="bg-amber-50/90 border border-amber-200 rounded-xl px-4 py-2.5 flex items-start gap-2.5 text-xs text-amber-900">
-      <i data-lucide="info" class="w-4 h-4 text-amber-600 shrink-0 mt-0.5"></i>
-      <span><strong>Etkileşimli Önizleme:</strong> Bu sürüm tarayıcıda çalışan prototiptir. Sesli tanıma (Chrome/Edge) desteklenir; cihaz rehberi kaydı <code>.vcf</code> dosyası indirmeyle, WhatsApp Business gönderimi ise mesaj önizlemesi ve <code>wa.me</code> bağlantısıyla simüle edilir.</span>
-    </div>
-  </div>
+
 
   <!-- Main Content -->
   <main class="max-w-6xl w-full mx-auto px-4 sm:px-6 py-5 flex-1">
@@ -365,13 +359,17 @@
           </div>
           <h3 class="text-lg font-bold text-slate-800">Sipariş Talebiniz Alındı</h3>
           <p class="text-sm text-slate-600 max-w-md mx-auto">
-            Sipariş talebiniz başarıyla alındı. En kısa sürede sizinle iletişime geçilecektir.
+            Sipariş talebiniz başarıyla alındı. En kısa sürede sizinle iletişime geçilecektir. Henüz sipariş vermediniz. Sizinle iletişime geçilerek ödemenizi gerçekleştirdikten sonra siparişiniz gönderim için hazırlanacaktır.
           </p>
           <div id="orderResultSummary" class="text-left p-4 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-700 max-w-md mx-auto space-y-1"></div>
           <div class="flex flex-wrap justify-center gap-2.5 pt-2">
             <a id="orderMailtoLink" href="#" class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold inline-flex items-center gap-2 transition">
               <i data-lucide="mail" class="w-4 h-4"></i>
               E-posta ile Gönder (tlph10cu@gmail.com)
+            </a>
+            <a id="orderWaLink" href="#" target="_blank" rel="noopener" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold inline-flex items-center gap-2 transition">
+              <i data-lucide="message-circle" class="w-4 h-4"></i>
+              WhatsApp ile Gönder
             </a>
             <button onclick="resetOrderForm()" class="px-4 py-2.5 rounded-xl border border-slate-300 hover:bg-slate-50 text-slate-700 text-xs font-semibold transition">
               Yeni Sipariş Oluştur
@@ -627,6 +625,33 @@
 
   </main>
 
+  <!-- Image Lightbox Modal -->
+  <div id="imageLightbox" class="fixed inset-0 z-50 hidden bg-slate-950/90 backdrop-blur-sm flex items-center justify-center p-4" onclick="if(event.target===this) closeImageLightbox()">
+    <div class="relative max-w-3xl w-full flex flex-col items-center">
+      <button onclick="closeImageLightbox()" class="absolute -top-11 right-0 px-3 py-1.5 rounded-full bg-white/15 hover:bg-white/25 text-white text-xs font-semibold flex items-center gap-1.5">
+        <i data-lucide="x" class="w-4 h-4"></i> Kapat
+      </button>
+      <img id="lightboxImg" src="" alt="Görsel Detay" class="max-h-[78vh] w-auto max-w-full rounded-2xl shadow-2xl border border-white/10 object-contain bg-white" />
+      <p id="lightboxCaption" class="text-white text-sm font-medium mt-3 text-center"></p>
+    </div>
+  </div>
+
+  <!-- Admin WhatsApp Quick Reply Modal -->
+  <div id="adminWaModal" class="fixed inset-0 z-50 hidden bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4" onclick="if(event.target===this) closeAdminWaModal()">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-lg w-full p-5 space-y-4 fade-in">
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <h3 id="waModalTitle" class="text-base font-bold text-slate-800">WhatsApp Business Hızlı Mesaj</h3>
+          <p id="waModalSub" class="text-xs text-slate-500 mt-0.5"></p>
+        </div>
+        <button onclick="closeAdminWaModal()" class="p-1.5 rounded-lg hover:bg-slate-100 text-slate-500">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div id="waModalTemplates" class="space-y-2.5"></div>
+    </div>
+  </div>
+
   <!-- Toast Container -->
   <div id="toast" class="fixed bottom-5 right-5 z-50 hidden px-4 py-2.5 rounded-xl bg-slate-900 text-white text-xs font-medium shadow-lg flex items-center gap-2 fade-in">
     <i data-lucide="check-circle" class="w-4 h-4 text-teal-400"></i>
@@ -716,11 +741,104 @@
 
     const CATALOG_MODELS = {
       'Tümü / Evrensel': ['Evrensel (Tüm Modeller)'],
-      'Apple iPhone': ['Tüm iPhone Modelleri', 'iPhone 16 Pro Max', 'iPhone 16 Pro', 'iPhone 16', 'iPhone 15 Pro Max', 'iPhone 15 Pro', 'iPhone 15', 'iPhone 14 Pro Max', 'iPhone 14 Pro', 'iPhone 14', 'iPhone 13', 'iPhone 12', 'iPhone 11'],
-      'Samsung Galaxy': ['Tüm Samsung Modelleri', 'Galaxy S24 Ultra', 'Galaxy S24', 'Galaxy S23 Ultra', 'Galaxy S23', 'Galaxy A55', 'Galaxy A35', 'Galaxy A54', 'Galaxy A34'],
-      'Xiaomi / Redmi': ['Tüm Xiaomi Modelleri', 'Xiaomi 14', 'Redmi Note 13 Pro', 'Redmi Note 13', 'Redmi Note 12', 'Poco X6 Pro'],
-      'Oppo / Realme': ['Tüm Oppo/Realme Modelleri', 'Reno 11', 'A78', 'Realme 11'],
-      'Huawei': ['Tüm Huawei Modelleri', 'P60 Pro', 'Nova 11']
+      'Apple iPhone': [
+        'Tüm iPhone Modelleri',
+        'iPhone 17 Pro Max', 'iPhone 17 Pro', 'iPhone 17 Air', 'iPhone 17',
+        'iPhone 16 Pro Max', 'iPhone 16 Pro', 'iPhone 16 Plus', 'iPhone 16', 'iPhone 16e',
+        'iPhone 15 Pro Max', 'iPhone 15 Pro', 'iPhone 15 Plus', 'iPhone 15',
+        'iPhone 14 Pro Max', 'iPhone 14 Pro', 'iPhone 14 Plus', 'iPhone 14',
+        'iPhone 13 Pro Max', 'iPhone 13 Pro', 'iPhone 13', 'iPhone 13 mini',
+        'iPhone 12 Pro Max', 'iPhone 12 Pro', 'iPhone 12', 'iPhone 12 mini',
+        'iPhone 11 Pro Max', 'iPhone 11 Pro', 'iPhone 11',
+        'iPhone XS Max', 'iPhone XS', 'iPhone XR', 'iPhone X', 'iPhone SE (2022)', 'iPhone 8 Plus', 'iPhone 8'
+      ],
+      'Samsung Galaxy': [
+        'Tüm Samsung Modelleri',
+        'Galaxy S25 Ultra', 'Galaxy S25+', 'Galaxy S25',
+        'Galaxy S24 Ultra', 'Galaxy S24+', 'Galaxy S24', 'Galaxy S24 FE',
+        'Galaxy S23 Ultra', 'Galaxy S23+', 'Galaxy S23', 'Galaxy S23 FE',
+        'Galaxy S22 Ultra', 'Galaxy S22+', 'Galaxy S22',
+        'Galaxy S21 Ultra', 'Galaxy S21+', 'Galaxy S21', 'Galaxy S21 FE',
+        'Galaxy Z Fold6', 'Galaxy Z Fold5', 'Galaxy Z Flip6', 'Galaxy Z Flip5',
+        'Galaxy A56 5G', 'Galaxy A55 5G', 'Galaxy A54 5G', 'Galaxy A53 5G', 'Galaxy A52s', 'Galaxy A52',
+        'Galaxy A36 5G', 'Galaxy A35 5G', 'Galaxy A34 5G', 'Galaxy A33 5G', 'Galaxy A32',
+        'Galaxy A26', 'Galaxy A25 5G', 'Galaxy A24', 'Galaxy A23',
+        'Galaxy A16', 'Galaxy A15', 'Galaxy A14', 'Galaxy A13', 'Galaxy A12', 'Galaxy A06', 'Galaxy A05s', 'Galaxy A05',
+        'Galaxy M55', 'Galaxy M54', 'Galaxy M34', 'Galaxy M15', 'Galaxy M14'
+      ],
+      'Xiaomi / Redmi': [
+        'Tüm Xiaomi / Redmi Modelleri',
+        'Xiaomi 15 Ultra', 'Xiaomi 15', 'Xiaomi 14T Pro', 'Xiaomi 14T', 'Xiaomi 14 Ultra', 'Xiaomi 14',
+        'Xiaomi 13T Pro', 'Xiaomi 13T', 'Xiaomi 13 Ultra', 'Xiaomi 13', 'Xiaomi 12T Pro', 'Xiaomi 12T', 'Xiaomi 12',
+        'Redmi Note 14 Pro+ 5G', 'Redmi Note 14 Pro 5G', 'Redmi Note 14 Pro', 'Redmi Note 14',
+        'Redmi Note 13 Pro+ 5G', 'Redmi Note 13 Pro 5G', 'Redmi Note 13 Pro', 'Redmi Note 13',
+        'Redmi Note 12 Pro+ 5G', 'Redmi Note 12 Pro 5G', 'Redmi Note 12 Pro', 'Redmi Note 12',
+        'Redmi Note 11 Pro+ 5G', 'Redmi Note 11 Pro', 'Redmi Note 11S', 'Redmi Note 11',
+        'Redmi Note 10 Pro', 'Redmi Note 10S', 'Redmi Note 10',
+        'Redmi 14C', 'Redmi 13C', 'Redmi 13', 'Redmi 12C', 'Redmi 12', 'Redmi 10C', 'Redmi A3', 'Redmi A2'
+      ],
+      'POCO': [
+        'Tüm POCO Modelleri',
+        'POCO F7 Ultra', 'POCO F6 Pro', 'POCO F6', 'POCO F5 Pro', 'POCO F5',
+        'POCO X7 Pro', 'POCO X7', 'POCO X6 Pro', 'POCO X6', 'POCO X5 Pro', 'POCO X5', 'POCO X3 Pro',
+        'POCO M6 Pro', 'POCO M6', 'POCO M5s', 'POCO M5', 'POCO C75', 'POCO C65'
+      ],
+      'Oppo': [
+        'Tüm Oppo Modelleri',
+        'Reno 13 Pro', 'Reno 13 F', 'Reno 12 Pro', 'Reno 12', 'Reno 11 F 5G', 'Reno 11', 'Reno 10', 'Reno 7', 'Reno 6', 'Reno 5 Lite',
+        'Oppo A80', 'Oppo A78', 'Oppo A60', 'Oppo A58', 'Oppo A55', 'Oppo A54', 'Oppo A38', 'Oppo A18', 'Oppo A16'
+      ],
+      'Realme': [
+        'Tüm Realme Modelleri',
+        'Realme GT 6', 'Realme GT 6T', 'Realme 13 Pro+', 'Realme 12 Pro+', 'Realme 12+', 'Realme 12',
+        'Realme 11 Pro+', 'Realme 11', 'Realme 10', 'Realme C67', 'Realme C65', 'Realme C63', 'Realme C61', 'Realme C55', 'Realme C53'
+      ],
+      'Huawei': [
+        'Tüm Huawei Modelleri',
+        'Pura 70 Ultra', 'Pura 70 Pro', 'Pura 70', 'P60 Pro', 'P50 Pro', 'P40 Pro', 'P40 Lite', 'P30 Pro', 'P30 Lite',
+        'Nova 13', 'Nova 12s', 'Nova 12i', 'Nova 11 Pro', 'Nova 11', 'Nova 10', 'Nova 9 SE', 'Nova Y91', 'Nova Y70'
+      ],
+      'Honor': [
+        'Tüm Honor Modelleri',
+        'Honor Magic 7 Pro', 'Honor Magic 6 Pro', 'Honor 200 Pro', 'Honor 200', 'Honor 90', 'Honor 70',
+        'Honor X9b', 'Honor X9a', 'Honor X8b', 'Honor X7b', 'Honor X6a'
+      ],
+      'Vivo': [
+        'Tüm Vivo Modelleri',
+        'Vivo V40', 'Vivo V30 Lite', 'Vivo V30', 'Vivo V29 Lite', 'Vivo V29',
+        'Vivo Y36', 'Vivo Y35', 'Vivo Y28', 'Vivo Y27', 'Vivo Y22s', 'Vivo Y17s', 'Vivo Y16'
+      ],
+      'Tecno': [
+        'Tüm Tecno Modelleri',
+        'Tecno Camon 30 Pro', 'Tecno Camon 30', 'Tecno Camon 20 Pro', 'Tecno Camon 20',
+        'Tecno Spark 30', 'Tecno Spark 20 Pro+', 'Tecno Spark 20 Pro', 'Tecno Spark 20', 'Tecno Spark 10 Pro',
+        'Tecno Pova 6 Pro', 'Tecno Pova 5'
+      ],
+      'Infinix': [
+        'Tüm Infinix Modelleri',
+        'Infinix Note 40 Pro', 'Infinix Note 40', 'Infinix Note 30 Pro', 'Infinix Note 30',
+        'Infinix Hot 50', 'Infinix Hot 40 Pro', 'Infinix Hot 40i', 'Infinix Hot 30i', 'Infinix Smart 8'
+      ],
+      'Google Pixel': [
+        'Tüm Pixel Modelleri',
+        'Pixel 9 Pro XL', 'Pixel 9 Pro', 'Pixel 9', 'Pixel 8 Pro', 'Pixel 8a', 'Pixel 8', 'Pixel 7 Pro', 'Pixel 7a', 'Pixel 7'
+      ],
+      'OnePlus': [
+        'Tüm OnePlus Modelleri',
+        'OnePlus 13', 'OnePlus 12', 'OnePlus 12R', 'OnePlus 11', 'OnePlus Nord 4', 'OnePlus Nord 3', 'OnePlus Nord CE 4'
+      ],
+      'General Mobile': [
+        'Tüm General Mobile Modelleri',
+        'GM 24 Pro', 'GM 23 SE', 'GM 23', 'GM 22 Pro', 'GM 22 Plus', 'GM 22', 'GM 21 Pro', 'GM 21', 'GM Phoenix 5G'
+      ],
+      'Casper VIA': [
+        'Tüm Casper Modelleri',
+        'Casper VIA M40', 'Casper VIA M35', 'Casper VIA X40', 'Casper VIA X30 Plus', 'Casper VIA F30', 'Casper VIA A40'
+      ],
+      'Reeder': [
+        'Tüm Reeder Modelleri',
+        'Reeder S23 Pro Max', 'Reeder S19 Max Pro S', 'Reeder S19 Max Pro', 'Reeder S19 Max', 'Reeder P13 Blue Max'
+      ]
     };
 
     function initCatalogSelects() {
@@ -870,6 +988,8 @@
 
       const mailtoUrl = `mailto:tlph10cu@gmail.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
       document.getElementById('orderMailtoLink').href = mailtoUrl;
+      const waOrderUrl = `https://wa.me/?text=${encodeURIComponent(body)}`;
+      document.getElementById('orderWaLink').href = waOrderUrl;
 
       document.getElementById('orderResultSummary').innerHTML = `
         <div><strong>Tarih/Saat:</strong> ${ts}</div>
@@ -889,7 +1009,7 @@
         a.click();
       } catch (e) {}
 
-      speakText('Sipariş talebiniz başarıyla alındı. En kısa sürede sizinle iletişime geçilecektir.');
+      speakText('Sipariş talebiniz başarıyla alındı. En kısa sürede sizinle iletişime geçilecektir. Henüz sipariş vermediniz. Sizinle iletişime geçilerek ödemenizi gerçekleştirdikten sonra siparişiniz gönderim için hazırlanacaktır.');
     }
 
     function resetOrderForm() {
@@ -1405,7 +1525,7 @@
             matchCard.classList.remove('hidden');
             matchList.innerHTML = matches.map(m => `
               <div class="p-3 rounded-xl bg-white border border-indigo-100 flex items-center gap-3">
-                ${m.image ? `<img src="${m.image}" alt="${m.product}" class="w-16 h-16 object-cover rounded-lg border border-slate-200 shrink-0" />` : `<div class="w-16 h-16 rounded-lg bg-indigo-50 text-indigo-500 flex items-center justify-center shrink-0"><i data-lucide="package" class="w-6 h-6"></i></div>`}
+                ${m.image ? `<img src="${m.image}" alt="${m.product}" onclick="openImageLightbox(this.src, '${(m.product || '').replace(/'/g, '')} — ${(m.shelf || '')} • ${(m.row || '')}')" class="w-16 h-16 object-cover rounded-lg border border-slate-200 shrink-0 cursor-zoom-in hover:opacity-90 transition" title="Büyütmek için tıklayın" />` : `<div class="w-16 h-16 rounded-lg bg-indigo-50 text-indigo-500 flex items-center justify-center shrink-0"><i data-lucide="package" class="w-6 h-6"></i></div>`}
                 <div class="min-w-0">
                   <div class="flex flex-wrap gap-1 mb-1">
                     <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-indigo-50 text-indigo-700">${m.shelf} • ${m.row}</span>
@@ -1613,7 +1733,7 @@
         const card = document.createElement('div');
         card.className = 'p-4 rounded-xl border-2 transition bg-white ' + (isMatch ? 'shelf-highlight' : 'border-slate-200 hover:border-slate-300');
         card.innerHTML = `
-          ${item.image ? `<img src="${item.image}" alt="${item.product}" class="w-full h-36 object-cover rounded-lg mb-2.5 border border-slate-100" />` : ''}
+          ${item.image ? `<img src="${item.image}" alt="${item.product}" onclick="openImageLightbox(this.src, '${(item.product || '').replace(/'/g, '')} — ${(item.shelf || '')} • ${(item.row || '')}')" class="w-full h-36 object-cover rounded-lg mb-2.5 border border-slate-100 cursor-zoom-in hover:opacity-90 transition" title="Büyütmek için tıklayın" />` : ''}
           <div class="flex flex-wrap items-center justify-between gap-1.5 mb-2">
             <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-indigo-50 text-indigo-700">${item.shelf}</span>
             <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-teal-50 text-teal-700">${item.row}</span>
@@ -1650,7 +1770,7 @@
         el.className = 'glass-card p-5 flex flex-col justify-between';
         el.innerHTML = `
           <div>
-            ${c.image ? `<img src="${c.image}" alt="${c.title}" class="w-full h-36 object-cover rounded-xl mb-3 border border-slate-100" />` : ''}
+            ${c.image ? `<img src="${c.image}" alt="${c.title}" onclick="openImageLightbox(this.src, '${(c.title || '').replace(/'/g, '')}')" class="w-full h-36 object-cover rounded-xl mb-3 border border-slate-100 cursor-zoom-in hover:opacity-90 transition" title="Büyütmek için tıklayın" />` : ''}
             <span class="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-teal-50 text-teal-700 mb-2.5">${c.badge}</span>
             <h3 class="text-base font-bold text-slate-800 mb-1.5">${c.title}</h3>
             <p class="text-xs text-slate-600 leading-relaxed">${c.desc}</p>
@@ -1815,6 +1935,7 @@
             <div class="text-[11px] text-slate-500">${r.detail}</div>
           </td>
           <td class="py-3 text-right whitespace-nowrap">
+            <button data-wa="${r.id}" class="text-emerald-700 hover:underline font-semibold mr-2">WhatsApp</button>
             <button data-vcf="${r.id}" class="text-teal-700 hover:underline font-medium mr-2">vCard</button>
             <button data-del="${r.id}" class="text-rose-600 hover:underline font-medium">Sil</button>
           </td>
@@ -1833,15 +1954,21 @@
         ordBox.innerHTML = ords.length === 0
           ? '<p class="text-xs text-slate-500">Henüz sipariş talebi yok.</p>'
           : ords.map(o => `
-            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
+            <button type="button" onclick="openAdminWaModal('order', '${o.id}')" class="w-full text-left p-3 rounded-xl bg-slate-50 hover:bg-emerald-50/70 border border-slate-200 hover:border-emerald-300 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs transition cursor-pointer">
               <div>
                 <div class="font-bold text-slate-800">${o.model} — ${o.item} (${o.qty} adet)</div>
                 <div class="text-slate-600">${o.name} • ${o.phone} • ${o.type}${o.note ? ' • ' + o.note : ''}</div>
               </div>
-              <span class="text-[11px] text-slate-500 shrink-0">${o.timestamp}</span>
-            </div>
+              <div class="flex items-center gap-2 shrink-0">
+                <span class="px-2.5 py-1 rounded-lg bg-emerald-600 text-white font-semibold text-[11px]">WhatsApp Yanıtla</span>
+                <span class="text-[11px] text-slate-500">${o.timestamp}</span>
+              </div>
+            </button>
           `).join('');
       }
+      body.querySelectorAll('[data-wa]').forEach(btn => {
+        btn.onclick = () => openAdminWaModal('record', btn.dataset.wa);
+      });
       body.querySelectorAll('[data-del]').forEach(btn => {
         btn.onclick = () => {
           state.records = state.records.filter(x => x.id !== btn.dataset.del);
@@ -1976,6 +2103,104 @@
         };
       });
       if (window.lucide) lucide.createIcons();
+    }
+
+    // ---------- LIGHTBOX & ADMIN WHATSAPP MODAL ----------
+    function openImageLightbox(src, caption) {
+      document.getElementById('lightboxImg').src = src;
+      document.getElementById('lightboxCaption').textContent = caption || '';
+      document.getElementById('imageLightbox').classList.remove('hidden');
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function closeImageLightbox() {
+      document.getElementById('imageLightbox').classList.add('hidden');
+      document.getElementById('lightboxImg').src = '';
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        closeImageLightbox();
+        closeAdminWaModal();
+      }
+    });
+
+    const ORDER_WA_TEMPLATES = [
+      {
+        label: '1. Ödeme Alındı (Kargoya Hazır)',
+        text: 'Siparişinizin ödemesi alınmıştır. Hafta içi 09.00-17.00 saatleri arasında tarafınıza gönderimi sağlanacaktır.'
+      },
+      {
+        label: '2. Kargoya Teslim Edildi',
+        text: 'Siparişiniz, tarafınıza gönderilmek üzere kargo firmasına, eksiksiz ve test edilerek teslim edilmiştir.'
+      },
+      {
+        label: '3. Stokta Yok / İptal & İade',
+        text: 'Siparişiniz, stokta kalmadı gerekçesiyle iptal edilmiştir. Yaşanan bu durumdan ve gecikmeden dolayı özür dileriz. Ödemenizin tarafınıza iadesi 2 işgünü içerisinde gerçekleşecektir.'
+      }
+    ];
+
+    function openAdminWaModal(kind, id) {
+      let item = null;
+      let templates = [];
+      let title = 'WhatsApp Business Hızlı Mesaj';
+      let sub = '';
+
+      if (kind === 'order') {
+        item = (state.orders || []).find(o => o.id === id);
+        if (!item) return;
+        title = 'Sipariş WhatsApp Mesajı';
+        sub = `${item.name} • ${item.phone} • ${item.model} (${item.item})`;
+        templates = ORDER_WA_TEMPLATES;
+      } else {
+        item = (state.records || []).find(r => r.id === id);
+        if (!item) return;
+        title = item.service === 'teknik' ? 'Teknik Servis WhatsApp Mesajı' : 'Müşteri WhatsApp Mesajı';
+        sub = `${item.name} • ${item.phone} • ${item.model}`;
+        templates = item.service === 'teknik' ? [
+          {
+            label: '1. İnceleme / Fiyat Bilgisi',
+            text: `Merhaba ${item.name}, ${item.model} cihazınızla ilgili "${item.detail}" talebiniz incelenmektedir. Yaklaşık tamir süresi ve ücreti hakkında en kısa sürede bilgi vereceğiz.`
+          },
+          {
+            label: '2. Tamir Tamamlandı / Teslime Hazır',
+            text: `Merhaba ${item.name}, ${item.model} cihazınızın teknik servis işlemi tamamlanmış ve test edilmiştir. Mağazamızdan teslim alabilirsiniz.`
+          },
+          {
+            label: '3. Yedek Parça Bekleniyor',
+            text: `Merhaba ${item.name}, ${item.model} cihazınız için gereken yedek parça sipariş edilmiştir. Parça ulaştığında sizi hemen bilgilendireceğiz.`
+          }
+        ] : [
+          {
+            label: '1. Ürün Bilgilendirme',
+            text: `Merhaba ${item.name}, ${item.model} için talep ettiğiniz "${item.detail}" hakkında size yardımcı olmak için yazıyoruz.`
+          }
+        ];
+      }
+
+      const waPhone = cleanWhatsAppPhone(item.phone);
+      document.getElementById('waModalTitle').textContent = title;
+      document.getElementById('waModalSub').textContent = sub;
+      const box = document.getElementById('waModalTemplates');
+      box.innerHTML = templates.map(t => {
+        const href = `https://wa.me/${waPhone}?text=${encodeURIComponent(t.text)}`;
+        return `
+          <div class="p-3.5 rounded-xl border border-slate-200 bg-slate-50 space-y-2">
+            <div class="text-xs font-bold text-slate-800">${t.label}</div>
+            <p class="text-xs text-slate-600 leading-relaxed">${t.text}</p>
+            <a href="${href}" target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition">
+              <i data-lucide="message-circle" class="w-3.5 h-3.5"></i>
+              WhatsApp Business ile Gönder
+            </a>
+          </div>
+        `;
+      }).join('');
+      document.getElementById('adminWaModal').classList.remove('hidden');
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function closeAdminWaModal() {
+      document.getElementById('adminWaModal').classList.add('hidden');
     }
 
     // ---------- INIT ----------
