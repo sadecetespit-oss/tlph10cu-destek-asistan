@@ -23,14 +23,16 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
 
-      - name: Prepare www folder, sync Android and add permissions        if [ -f assets/icon.png ]; then for d in android/app/src/main/res/mipmap-*; do cp assets/icon.png "$d/ic_launcher.png" && cp assets/icon.png "$d/ic_launcher_round.png"; done; fi
+      - name: Prepare www folder, sync Android and add permissions
         run: |
           mkdir -p www
           if [ -f index.html ]; then cp index.html www/index.html; fi
           npm install
           npx cap add android
           npx cap sync android
-          sed -i 's|</manifest>|<uses-permission android:name="android.permission.RECORD_AUDIO" />\n<uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />\n<uses-permission android:name="android.permission.READ_MEDIA_IMAGES" />\n<uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="32" />\n<uses-permission android:name="android.permission.CAMERA" />\n</manifest>|' android/app/src/main/AndroidManifest.xml
+          if [ -f native/MainActivity.java ]; then cp native/MainActivity.java android/app/src/main/java/com/tlph10cu/destekasistani/MainActivity.java; fi
+          sed -i 's|</manifest>|<uses-permission android:name="android.permission.RECORD_AUDIO" />\n<uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />\n<uses-permission android:name="android.permission.READ_MEDIA_IMAGES" />\n<uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="32" />\n<uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="28" />\n<uses-permission android:name="android.permission.CAMERA" />\n</manifest>|' android/app/src/main/AndroidManifest.xml
+          if [ -f assets/icon.png ]; then for d in android/app/src/main/res/mipmap-*; do cp assets/icon.png "$d/ic_launcher.png" && cp assets/icon.png "$d/ic_launcher_round.png"; done; fi
 
       - name: Build Debug APK
         working-directory: android
