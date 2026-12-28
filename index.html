@@ -10,6 +10,8 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
   <style>
     * { box-sizing: border-box; }
     body {
@@ -761,14 +763,23 @@
   <!-- Printable PDF Contract Modal -->
   <div id="pdfPrintModal" class="fixed inset-0 z-50 hidden bg-slate-950/80 backdrop-blur-sm overflow-y-auto p-4">
     <div class="max-w-2xl mx-auto">
-      <div class="no-print flex items-center justify-between gap-2 mb-3">
-        <button onclick="window.print()" class="px-4 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold flex items-center gap-1.5 shadow">
-          <i data-lucide="printer" class="w-4 h-4"></i> Yazdır / PDF Kaydet
-        </button>
+      <div class="no-print flex flex-wrap items-center justify-between gap-2 mb-3">
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="btnDownloadPdf" onclick="downloadUsedPhonePdfFile('download')" class="px-4 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold flex items-center gap-1.5 shadow">
+            <i data-lucide="download" class="w-4 h-4"></i> PDF İndir
+          </button>
+          <button onclick="downloadUsedPhonePdfFile('share')" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold flex items-center gap-1.5 shadow">
+            <i data-lucide="share-2" class="w-4 h-4"></i> Aç / Paylaş
+          </button>
+          <button onclick="tryPrintPdfSheet()" class="px-3.5 py-2 rounded-xl bg-slate-700 hover:bg-slate-800 text-white text-xs font-semibold flex items-center gap-1.5 shadow">
+            <i data-lucide="printer" class="w-4 h-4"></i> Yazdır
+          </button>
+        </div>
         <button onclick="closeUsedPhonePdf()" class="px-3.5 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-semibold flex items-center gap-1.5">
           <i data-lucide="x" class="w-4 h-4"></i> Kapat
         </button>
       </div>
+      <p id="pdfStatusMsg" class="no-print text-xs text-teal-200 mb-2 min-h-[1rem]"></p>
       <div id="pdfPrintSheet" class="bg-white rounded-2xl shadow-2xl border border-slate-200 p-6 sm:p-8 text-slate-800"></div>
     </div>
   </div>
@@ -2607,9 +2618,14 @@
     }
 
     // ---------- İKİNCİ EL PDF / YAZDIR BELGESİ ----------
+    let currentPdfRecordId = null;
+
     function openUsedPhonePdf(id) {
       const u = (state.usedPhones || []).find(x => x.id === id);
       if (!u) return;
+      currentPdfRecordId = id;
+      const stEl = document.getElementById('pdfStatusMsg');
+      if (stEl) stEl.textContent = '';
       const logoImg = document.querySelector('header img');
       const logoSrc = logoImg ? logoImg.src : '';
       const sheet = document.getElementById('pdfPrintSheet');
@@ -2689,6 +2705,87 @@
 
     function closeUsedPhonePdf() {
       document.getElementById('pdfPrintModal').classList.add('hidden');
+    }
+
+    function tryPrintPdfSheet() {
+      try {
+        window.print();
+      } catch (e) {
+        showToast('Bu cihazda doğrudan yazdırma açılamıyor; PDF İndir veya Aç/Paylaş kullanın.');
+      }
+    }
+
+    async function downloadUsedPhonePdfFile(mode) {
+      const sheet = document.getElementById('pdfPrintSheet');
+      const stEl = document.getElementById('pdfStatusMsg');
+      const u = (state.usedPhones || []).find(x => x.id === currentPdfRecordId);
+      const safeName = u
+        ? `Tlph10cu_${(u.model || 'Cihaz').replace(/[^a-zA-Z0-9]+/g, '_')}_${(u.imei || 'IMEI').replace(/\D/g, '')}.pdf`
+        : 'Tlph10cu_Ikinci_El_Belgesi.pdf';
+
+      if (stEl) stEl.textContent = 'PDF belgesi hazırlanıyor...';
+
+      // Method 1: html2canvas + jsPDF (works inside Android WebView, Chrome, iOS, desktop)
+      if (window.html2canvas && window.jspdf && window.jspdf.jsPDF) {
+        try {
+          const canvas = await window.html2canvas(sheet, {
+            scale: 2,
+            useCORS: true,
+            backgroundColor: '#FFFFFF',
+            logging: false
+          });
+          const imgData = canvas.toDataURL('image/jpeg', 0.92);
+          const { jsPDF } = window.jspdf;
+          const pdf = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+          const pageW = pdf.internal.pageSize.getWidth();
+          const pageH = pdf.internal.pageSize.getHeight();
+          const margin = 10;
+          const usableW = pageW - margin * 2;
+          let imgW = usableW;
+          let imgH = (canvas.height * imgW) / canvas.width;
+          if (imgH > pageH - margin * 2) {
+            imgH = pageH - margin * 2;
+            imgW = (canvas.width * imgH) / canvas.height;
+          }
+          const x = (pageW - imgW) / 2;
+          pdf.addImage(imgData, 'JPEG', x, margin, imgW, imgH);
+
+          const blob = pdf.output('blob');
+          if (mode === 'share' && navigator.share && navigator.canShare) {
+            const file = new File([blob], safeName, { type: 'application/pdf' });
+            if (navigator.canShare({ files: [file] })) {
+              await navigator.share({ files: [file], title: safeName, text: 'Tlph10cu İkinci El Alım/Satım Belgesi' });
+              if (stEl) stEl.textContent = 'PDF paylaşım menüsü açıldı.';
+              return;
+            }
+          }
+          pdf.save(safeName);
+          if (stEl) stEl.textContent = `PDF indirildi: ${safeName}`;
+          showToast('PDF belgesi indirildi.');
+          return;
+        } catch (err) {
+          console.error(err);
+        }
+      }
+
+      // Fallback: download standalone printable HTML receipt
+      try {
+        const htmlDoc = `<!DOCTYPE html><html lang="tr"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${safeName}</title><style>body{font-family:system-ui,sans-serif;padding:20px;color:#0f172a;max-width:720px;margin:0 auto;}img{max-width:100%;}@media print{.noprint{display:none;}}</style></head><body><button class="noprint" onclick="window.print()" style="margin-bottom:16px;padding:10px 16px;background:#0d9488;color:#fff;border:0;border-radius:8px;font-weight:bold;">Yazdır / PDF Kaydet</button>${sheet.innerHTML}</body></html>`;
+        const blob = new Blob([htmlDoc], { type: 'text/html;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = safeName.replace(/\.pdf$/i, '.html');
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        if (stEl) stEl.textContent = 'Yazdırılabilir belge dosyası indirildi (açıp Yazdır / PDF Kaydet seçebilirsiniz).';
+        showToast('Yazdırılabilir belge indirildi.');
+      } catch (e) {
+        if (stEl) stEl.textContent = 'PDF oluşturulamadı. İnternet bağlantınızı kontrol edip tekrar deneyin.';
+        showToast('PDF oluşturulamadı.');
+      }
     }
 
     // ---------- YÖNETİCİ PANELİ 5 DK OTOMATİK ÇIKIŞ ----------
