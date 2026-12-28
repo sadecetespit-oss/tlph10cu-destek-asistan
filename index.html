@@ -639,12 +639,13 @@
           <!-- Declaration + Date + Signature -->
           <div class="p-4 rounded-xl border border-amber-200 bg-amber-50/70 space-y-3">
             <p class="text-xs font-semibold text-amber-950 leading-relaxed text-center">
-              “Yukarıda bilgileri verilen cep telefonunu satın aldım/sattım parasını peşin ödedim/peşin aldım”
+              Bilgileri yazılı cep telefonunu satın aldım/sattım.Parasını peşin ödedim/peşin aldım.
             </p>
             <div class="flex items-center justify-between text-[11px] text-slate-600">
               <span>İmza Tarihi: <strong id="upSignDateLabel"></strong></span>
               <button type="button" onclick="clearSignaturePad()" class="text-rose-600 hover:underline font-medium">İmzayı Temizle</button>
             </div>
+            <p class="text-[11px] font-medium text-slate-600 text-center italic">(el yazısıyla okudum ve onaylıyorum yazarak lütfen imzalayın)</p>
             <canvas id="signatureCanvas" width="600" height="170" class="w-full h-36 bg-white border-2 border-dashed border-slate-300 rounded-xl touch-none cursor-crosshair"></canvas>
           </div>
 
@@ -765,14 +766,14 @@
     <div class="max-w-2xl mx-auto">
       <div class="no-print flex flex-wrap items-center justify-between gap-2 mb-3">
         <div class="flex flex-wrap items-center gap-2">
-          <button id="btnDownloadPdf" onclick="downloadUsedPhonePdfFile('download')" class="px-4 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold flex items-center gap-1.5 shadow">
-            <i data-lucide="download" class="w-4 h-4"></i> PDF İndir
+          <button id="btnDownloadPdf" onclick="handleUsedPhonePdfAction('download')" class="px-4 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold flex items-center gap-1.5 shadow">
+            <i data-lucide="download" class="w-4 h-4"></i> İndir (PDF)
           </button>
-          <button onclick="downloadUsedPhonePdfFile('share')" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold flex items-center gap-1.5 shadow">
-            <i data-lucide="share-2" class="w-4 h-4"></i> Aç / Paylaş
+          <button id="btnSharePdf" onclick="handleUsedPhonePdfAction('share')" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold flex items-center gap-1.5 shadow">
+            <i data-lucide="share-2" class="w-4 h-4"></i> Paylaş (PDF)
           </button>
-          <button onclick="tryPrintPdfSheet()" class="px-3.5 py-2 rounded-xl bg-slate-700 hover:bg-slate-800 text-white text-xs font-semibold flex items-center gap-1.5 shadow">
-            <i data-lucide="printer" class="w-4 h-4"></i> Yazdır
+          <button id="btnPrintPdf" onclick="handleUsedPhonePdfAction('print')" class="px-3.5 py-2 rounded-xl bg-slate-700 hover:bg-slate-800 text-white text-xs font-semibold flex items-center gap-1.5 shadow">
+            <i data-lucide="printer" class="w-4 h-4"></i> Yazdır (A4 PDF)
           </button>
         </div>
         <button onclick="closeUsedPhonePdf()" class="px-3.5 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-semibold flex items-center gap-1.5">
@@ -880,97 +881,171 @@
         'iPhone 16 Pro Max', 'iPhone 16 Pro', 'iPhone 16 Plus', 'iPhone 16', 'iPhone 16e',
         'iPhone 15 Pro Max', 'iPhone 15 Pro', 'iPhone 15 Plus', 'iPhone 15',
         'iPhone 14 Pro Max', 'iPhone 14 Pro', 'iPhone 14 Plus', 'iPhone 14',
+        'iPhone SE (2022)',
         'iPhone 13 Pro Max', 'iPhone 13 Pro', 'iPhone 13', 'iPhone 13 mini',
         'iPhone 12 Pro Max', 'iPhone 12 Pro', 'iPhone 12', 'iPhone 12 mini',
-        'iPhone 11 Pro Max', 'iPhone 11 Pro', 'iPhone 11',
-        'iPhone XS Max', 'iPhone XS', 'iPhone XR', 'iPhone X', 'iPhone SE (2022)', 'iPhone 8 Plus', 'iPhone 8'
+        'iPhone SE (2020)',
+        'iPhone 11 Pro Max', 'iPhone 11 Pro', 'iPhone 11'
       ],
       'Samsung Galaxy': [
         'Tüm Samsung Modelleri',
-        'Galaxy S25 Ultra', 'Galaxy S25+', 'Galaxy S25',
+        'Galaxy S26 Ultra', 'Galaxy S26+', 'Galaxy S26',
+        'Galaxy S25 Ultra', 'Galaxy S25+', 'Galaxy S25 Edge', 'Galaxy S25', 'Galaxy S25 FE',
         'Galaxy S24 Ultra', 'Galaxy S24+', 'Galaxy S24', 'Galaxy S24 FE',
         'Galaxy S23 Ultra', 'Galaxy S23+', 'Galaxy S23', 'Galaxy S23 FE',
         'Galaxy S22 Ultra', 'Galaxy S22+', 'Galaxy S22',
         'Galaxy S21 Ultra', 'Galaxy S21+', 'Galaxy S21', 'Galaxy S21 FE',
-        'Galaxy Z Fold6', 'Galaxy Z Fold5', 'Galaxy Z Flip6', 'Galaxy Z Flip5',
-        'Galaxy A56 5G', 'Galaxy A55 5G', 'Galaxy A54 5G', 'Galaxy A53 5G', 'Galaxy A52s', 'Galaxy A52',
-        'Galaxy A36 5G', 'Galaxy A35 5G', 'Galaxy A34 5G', 'Galaxy A33 5G', 'Galaxy A32',
-        'Galaxy A26', 'Galaxy A25 5G', 'Galaxy A24', 'Galaxy A23',
-        'Galaxy A16', 'Galaxy A15', 'Galaxy A14', 'Galaxy A13', 'Galaxy A12', 'Galaxy A06', 'Galaxy A05s', 'Galaxy A05',
-        'Galaxy M55', 'Galaxy M54', 'Galaxy M34', 'Galaxy M15', 'Galaxy M14'
+        'Galaxy S20 Ultra', 'Galaxy S20+', 'Galaxy S20', 'Galaxy S20 FE',
+        'Galaxy Note 20 Ultra', 'Galaxy Note 20',
+        'Galaxy Z Fold 7', 'Galaxy Z Fold 6', 'Galaxy Z Fold 5', 'Galaxy Z Fold 4', 'Galaxy Z Fold 3', 'Galaxy Z Fold 2',
+        'Galaxy Z Flip 7', 'Galaxy Z Flip 6', 'Galaxy Z Flip 5', 'Galaxy Z Flip 4', 'Galaxy Z Flip 3', 'Galaxy Z Flip 5G',
+        'Galaxy A56 5G', 'Galaxy A55 5G', 'Galaxy A54 5G', 'Galaxy A53 5G', 'Galaxy A52s 5G', 'Galaxy A52', 'Galaxy A51',
+        'Galaxy A36 5G', 'Galaxy A35 5G', 'Galaxy A34 5G', 'Galaxy A33 5G', 'Galaxy A32', 'Galaxy A31',
+        'Galaxy A26 5G', 'Galaxy A25 5G', 'Galaxy A24', 'Galaxy A23', 'Galaxy A22', 'Galaxy A21s',
+        'Galaxy A16 5G', 'Galaxy A16', 'Galaxy A15', 'Galaxy A14', 'Galaxy A13', 'Galaxy A12', 'Galaxy A11',
+        'Galaxy A06', 'Galaxy A05s', 'Galaxy A05', 'Galaxy A04s', 'Galaxy A04', 'Galaxy A03s', 'Galaxy A03', 'Galaxy A02s',
+        'Galaxy M55', 'Galaxy M54', 'Galaxy M53', 'Galaxy M52', 'Galaxy M51',
+        'Galaxy M35', 'Galaxy M34', 'Galaxy M33', 'Galaxy M32', 'Galaxy M31s', 'Galaxy M31',
+        'Galaxy M23', 'Galaxy M22', 'Galaxy M21', 'Galaxy M15', 'Galaxy M14', 'Galaxy M13', 'Galaxy M12', 'Galaxy M11'
       ],
-      'Xiaomi / Redmi': [
-        'Tüm Xiaomi / Redmi Modelleri',
-        'Xiaomi 15 Ultra', 'Xiaomi 15', 'Xiaomi 14T Pro', 'Xiaomi 14T', 'Xiaomi 14 Ultra', 'Xiaomi 14',
-        'Xiaomi 13T Pro', 'Xiaomi 13T', 'Xiaomi 13 Ultra', 'Xiaomi 13', 'Xiaomi 12T Pro', 'Xiaomi 12T', 'Xiaomi 12',
-        'Redmi Note 14 Pro+ 5G', 'Redmi Note 14 Pro 5G', 'Redmi Note 14 Pro', 'Redmi Note 14',
-        'Redmi Note 13 Pro+ 5G', 'Redmi Note 13 Pro 5G', 'Redmi Note 13 Pro', 'Redmi Note 13',
-        'Redmi Note 12 Pro+ 5G', 'Redmi Note 12 Pro 5G', 'Redmi Note 12 Pro', 'Redmi Note 12',
-        'Redmi Note 11 Pro+ 5G', 'Redmi Note 11 Pro', 'Redmi Note 11S', 'Redmi Note 11',
-        'Redmi Note 10 Pro', 'Redmi Note 10S', 'Redmi Note 10',
-        'Redmi 14C', 'Redmi 13C', 'Redmi 13', 'Redmi 12C', 'Redmi 12', 'Redmi 10C', 'Redmi A3', 'Redmi A2'
+      'Xiaomi': [
+        'Tüm Xiaomi Modelleri',
+        'Xiaomi 15 Ultra', 'Xiaomi 15 Pro', 'Xiaomi 15',
+        'Xiaomi 14T Pro', 'Xiaomi 14T', 'Xiaomi 14 Ultra', 'Xiaomi 14 Pro', 'Xiaomi 14',
+        'Xiaomi 13T Pro', 'Xiaomi 13T', 'Xiaomi 13 Ultra', 'Xiaomi 13 Pro', 'Xiaomi 13 Lite', 'Xiaomi 13',
+        'Xiaomi 12T Pro', 'Xiaomi 12T', 'Xiaomi 12S Ultra', 'Xiaomi 12 Pro', 'Xiaomi 12 Lite', 'Xiaomi 12',
+        'Xiaomi 11T Pro', 'Xiaomi 11T', 'Xiaomi 11 Lite 5G NE', 'Mi 11 Ultra', 'Mi 11 Pro', 'Mi 11 Lite', 'Mi 11',
+        'Mi 10T Pro', 'Mi 10T', 'Mi 10T Lite', 'Mi 10 Ultra', 'Mi 10 Pro', 'Mi 10 Lite', 'Mi 10',
+        'Mi Note 10 Lite', 'Mi Note 10 Pro', 'Mi Note 10',
+        'Xiaomi MIX Fold 4', 'Xiaomi MIX Fold 3', 'Xiaomi MIX Flip'
+      ],
+      'Redmi': [
+        'Tüm Redmi Modelleri',
+        'Redmi Note 14 Pro+ 5G', 'Redmi Note 14 Pro 5G', 'Redmi Note 14 Pro', 'Redmi Note 14 5G', 'Redmi Note 14',
+        'Redmi Note 13 Pro+ 5G', 'Redmi Note 13 Pro 5G', 'Redmi Note 13 Pro', 'Redmi Note 13 5G', 'Redmi Note 13',
+        'Redmi Note 12 Pro+ 5G', 'Redmi Note 12 Pro 5G', 'Redmi Note 12 Pro', 'Redmi Note 12S', 'Redmi Note 12 5G', 'Redmi Note 12',
+        'Redmi Note 11 Pro+ 5G', 'Redmi Note 11 Pro 5G', 'Redmi Note 11 Pro', 'Redmi Note 11S', 'Redmi Note 11',
+        'Redmi Note 10 Pro', 'Redmi Note 10S', 'Redmi Note 10 5G', 'Redmi Note 10',
+        'Redmi Note 9 Pro', 'Redmi Note 9S', 'Redmi Note 9',
+        'Redmi 14C', 'Redmi 13C', 'Redmi 13', 'Redmi 12C', 'Redmi 12', 'Redmi 10C', 'Redmi 10 2022', 'Redmi 10',
+        'Redmi 9T', 'Redmi 9C', 'Redmi 9A', 'Redmi 9',
+        'Redmi A3', 'Redmi A2', 'Redmi A1'
       ],
       'POCO': [
         'Tüm POCO Modelleri',
-        'POCO F7 Ultra', 'POCO F6 Pro', 'POCO F6', 'POCO F5 Pro', 'POCO F5',
-        'POCO X7 Pro', 'POCO X7', 'POCO X6 Pro', 'POCO X6', 'POCO X5 Pro', 'POCO X5', 'POCO X3 Pro',
-        'POCO M6 Pro', 'POCO M6', 'POCO M5s', 'POCO M5', 'POCO C75', 'POCO C65'
-      ],
-      'Oppo': [
-        'Tüm Oppo Modelleri',
-        'Reno 13 Pro', 'Reno 13 F', 'Reno 12 Pro', 'Reno 12', 'Reno 11 F 5G', 'Reno 11', 'Reno 10', 'Reno 7', 'Reno 6', 'Reno 5 Lite',
-        'Oppo A80', 'Oppo A78', 'Oppo A60', 'Oppo A58', 'Oppo A55', 'Oppo A54', 'Oppo A38', 'Oppo A18', 'Oppo A16'
-      ],
-      'Realme': [
-        'Tüm Realme Modelleri',
-        'Realme GT 6', 'Realme GT 6T', 'Realme 13 Pro+', 'Realme 12 Pro+', 'Realme 12+', 'Realme 12',
-        'Realme 11 Pro+', 'Realme 11', 'Realme 10', 'Realme C67', 'Realme C65', 'Realme C63', 'Realme C61', 'Realme C55', 'Realme C53'
-      ],
-      'Huawei': [
-        'Tüm Huawei Modelleri',
-        'Pura 70 Ultra', 'Pura 70 Pro', 'Pura 70', 'P60 Pro', 'P50 Pro', 'P40 Pro', 'P40 Lite', 'P30 Pro', 'P30 Lite',
-        'Nova 13', 'Nova 12s', 'Nova 12i', 'Nova 11 Pro', 'Nova 11', 'Nova 10', 'Nova 9 SE', 'Nova Y91', 'Nova Y70'
-      ],
-      'Honor': [
-        'Tüm Honor Modelleri',
-        'Honor Magic 7 Pro', 'Honor Magic 6 Pro', 'Honor 200 Pro', 'Honor 200', 'Honor 90', 'Honor 70',
-        'Honor X9b', 'Honor X9a', 'Honor X8b', 'Honor X7b', 'Honor X6a'
+        'POCO F7 Ultra', 'POCO F7 Pro', 'POCO F7',
+        'POCO F6 Pro', 'POCO F6', 'POCO F5 Pro', 'POCO F5', 'POCO F4 GT', 'POCO F4', 'POCO F3', 'POCO F2 Pro',
+        'POCO X7 Pro', 'POCO X7', 'POCO X6 Pro', 'POCO X6', 'POCO X5 Pro', 'POCO X5', 'POCO X4 Pro 5G', 'POCO X4 GT', 'POCO X3 Pro', 'POCO X3 NFC',
+        'POCO M7 Pro', 'POCO M6 Pro', 'POCO M6', 'POCO M5s', 'POCO M5', 'POCO M4 Pro 5G', 'POCO M4 Pro', 'POCO M3 Pro 5G', 'POCO M3',
+        'POCO C75', 'POCO C65', 'POCO C55', 'POCO C40'
       ],
       'Vivo': [
         'Tüm Vivo Modelleri',
-        'Vivo V40', 'Vivo V30 Lite', 'Vivo V30', 'Vivo V29 Lite', 'Vivo V29',
-        'Vivo Y36', 'Vivo Y35', 'Vivo Y28', 'Vivo Y27', 'Vivo Y22s', 'Vivo Y17s', 'Vivo Y16'
+        'Vivo X200 Pro', 'Vivo X200', 'Vivo X100 Pro', 'Vivo X100', 'Vivo X90 Pro', 'Vivo X80 Pro', 'Vivo X60 Pro', 'Vivo X50 Pro',
+        'Vivo V50', 'Vivo V40', 'Vivo V40 Lite', 'Vivo V30 Pro', 'Vivo V30', 'Vivo V30 Lite', 'Vivo V29', 'Vivo V29 Lite', 'Vivo V25', 'Vivo V23 5G', 'Vivo V21e', 'Vivo V21', 'Vivo V20',
+        'Vivo Y100', 'Vivo Y36', 'Vivo Y35', 'Vivo Y28', 'Vivo Y27s', 'Vivo Y27', 'Vivo Y22s', 'Vivo Y21s', 'Vivo Y21', 'Vivo Y20s', 'Vivo Y20', 'Vivo Y19s', 'Vivo Y18', 'Vivo Y17s', 'Vivo Y16', 'Vivo Y15s', 'Vivo Y11s', 'Vivo Y03', 'Vivo Y02s'
       ],
       'Tecno': [
         'Tüm Tecno Modelleri',
-        'Tecno Camon 30 Pro', 'Tecno Camon 30', 'Tecno Camon 20 Pro', 'Tecno Camon 20',
-        'Tecno Spark 30', 'Tecno Spark 20 Pro+', 'Tecno Spark 20 Pro', 'Tecno Spark 20', 'Tecno Spark 10 Pro',
-        'Tecno Pova 6 Pro', 'Tecno Pova 5'
+        'Tecno Camon 40 Pro', 'Tecno Camon 30 Pro', 'Tecno Camon 30', 'Tecno Camon 20 Pro 5G', 'Tecno Camon 20 Pro', 'Tecno Camon 20', 'Tecno Camon 19 Pro', 'Tecno Camon 19 Neo', 'Tecno Camon 18P', 'Tecno Camon 18', 'Tecno Camon 17 Pro', 'Tecno Camon 16',
+        'Tecno Spark 30 Pro', 'Tecno Spark 30C', 'Tecno Spark 20 Pro+', 'Tecno Spark 20 Pro', 'Tecno Spark 20', 'Tecno Spark 20C', 'Tecno Spark 10 Pro', 'Tecno Spark 10', 'Tecno Spark 10C', 'Tecno Spark 9 Pro', 'Tecno Spark 9T', 'Tecno Spark 8C', 'Tecno Spark 8', 'Tecno Spark 7 Pro', 'Tecno Spark 7', 'Tecno Spark 6 Go',
+        'Tecno Pova 6 Pro', 'Tecno Pova 6', 'Tecno Pova 5 Pro', 'Tecno Pova 5', 'Tecno Pova 4 Pro', 'Tecno Pova 4', 'Tecno Pova 3', 'Tecno Pova 2', 'Tecno Pova Neo 3', 'Tecno Pova Neo 2',
+        'Tecno Phantom V Fold 2', 'Tecno Phantom V Flip 2', 'Tecno Phantom X2 Pro', 'Tecno Phantom X2', 'Tecno Phantom X'
       ],
       'Infinix': [
         'Tüm Infinix Modelleri',
-        'Infinix Note 40 Pro', 'Infinix Note 40', 'Infinix Note 30 Pro', 'Infinix Note 30',
-        'Infinix Hot 50', 'Infinix Hot 40 Pro', 'Infinix Hot 40i', 'Infinix Hot 30i', 'Infinix Smart 8'
+        'Infinix Note 50 Pro', 'Infinix Note 40 Pro+ 5G', 'Infinix Note 40 Pro', 'Infinix Note 40', 'Infinix Note 30 VIP', 'Infinix Note 30 Pro', 'Infinix Note 30', 'Infinix Note 12 Pro', 'Infinix Note 12 G96', 'Infinix Note 12', 'Infinix Note 11 Pro', 'Infinix Note 11', 'Infinix Note 10 Pro', 'Infinix Note 10', 'Infinix Note 8', 'Infinix Note 7',
+        'Infinix Hot 50 Pro+', 'Infinix Hot 50 Pro', 'Infinix Hot 50', 'Infinix Hot 40 Pro', 'Infinix Hot 40i', 'Infinix Hot 40', 'Infinix Hot 30i', 'Infinix Hot 30', 'Infinix Hot 20i', 'Infinix Hot 20', 'Infinix Hot 12i', 'Infinix Hot 12', 'Infinix Hot 11s', 'Infinix Hot 11', 'Infinix Hot 10s', 'Infinix Hot 10', 'Infinix Hot 9',
+        'Infinix Zero 40 5G', 'Infinix Zero 30 5G', 'Infinix Zero 30', 'Infinix Zero 20', 'Infinix Zero Ultra', 'Infinix Zero X Pro', 'Infinix Zero 8',
+        'Infinix GT 20 Pro', 'Infinix GT 10 Pro',
+        'Infinix Smart 9', 'Infinix Smart 8 Pro', 'Infinix Smart 8', 'Infinix Smart 7', 'Infinix Smart 6', 'Infinix Smart 5'
       ],
-      'Google Pixel': [
-        'Tüm Pixel Modelleri',
-        'Pixel 9 Pro XL', 'Pixel 9 Pro', 'Pixel 9', 'Pixel 8 Pro', 'Pixel 8a', 'Pixel 8', 'Pixel 7 Pro', 'Pixel 7a', 'Pixel 7'
-      ],
-      'OnePlus': [
-        'Tüm OnePlus Modelleri',
-        'OnePlus 13', 'OnePlus 12', 'OnePlus 12R', 'OnePlus 11', 'OnePlus Nord 4', 'OnePlus Nord 3', 'OnePlus Nord CE 4'
-      ],
-      'General Mobile': [
-        'Tüm General Mobile Modelleri',
-        'GM 24 Pro', 'GM 23 SE', 'GM 23', 'GM 22 Pro', 'GM 22 Plus', 'GM 22', 'GM 21 Pro', 'GM 21', 'GM Phoenix 5G'
+      'Oppo': [
+        'Tüm Oppo Modelleri',
+        'Oppo Find X8 Pro', 'Oppo Find X8', 'Oppo Find X7 Ultra', 'Oppo Find X6 Pro', 'Oppo Find X5 Pro', 'Oppo Find X5', 'Oppo Find X3 Pro', 'Oppo Find X2 Pro', 'Oppo Find N3 Flip', 'Oppo Find N2 Flip',
+        'Oppo Reno 13 Pro', 'Oppo Reno 13', 'Oppo Reno 12 Pro', 'Oppo Reno 12', 'Oppo Reno 12F', 'Oppo Reno 11 Pro', 'Oppo Reno 11', 'Oppo Reno 11F', 'Oppo Reno 10 Pro', 'Oppo Reno 10', 'Oppo Reno 8 Pro', 'Oppo Reno 8', 'Oppo Reno 7', 'Oppo Reno 6', 'Oppo Reno 5 Lite', 'Oppo Reno 5', 'Oppo Reno 4 Pro', 'Oppo Reno 4 Lite', 'Oppo Reno 4',
+        'Oppo A98 5G', 'Oppo A96', 'Oppo A94', 'Oppo A79 5G', 'Oppo A78', 'Oppo A77s', 'Oppo A76', 'Oppo A74', 'Oppo A73', 'Oppo A60', 'Oppo A58', 'Oppo A57s', 'Oppo A57', 'Oppo A55', 'Oppo A54', 'Oppo A52', 'Oppo A40', 'Oppo A38', 'Oppo A36', 'Oppo A31', 'Oppo A18', 'Oppo A17k', 'Oppo A17', 'Oppo A16s', 'Oppo A16', 'Oppo A15s', 'Oppo A15', 'Oppo A12', 'Oppo A3'
       ],
       'Casper VIA': [
         'Tüm Casper Modelleri',
-        'Casper VIA M40', 'Casper VIA M35', 'Casper VIA X40', 'Casper VIA X30 Plus', 'Casper VIA F30', 'Casper VIA A40'
+        'Casper VIA X40', 'Casper VIA X30 Plus', 'Casper VIA X30', 'Casper VIA X20',
+        'Casper VIA M40', 'Casper VIA M35', 'Casper VIA M30 Plus', 'Casper VIA M30',
+        'Casper VIA E40', 'Casper VIA E30 Plus', 'Casper VIA E30', 'Casper VIA E4',
+        'Casper VIA F30 Plus', 'Casper VIA F30', 'Casper VIA F20',
+        'Casper VIA A40', 'Casper VIA S40', 'Casper VIA S30', 'Casper VIA G5'
+      ],
+      'Google Pixel': [
+        'Tüm Google Pixel Modelleri',
+        'Pixel 10 Pro XL', 'Pixel 10 Pro', 'Pixel 10',
+        'Pixel 9 Pro Fold', 'Pixel 9 Pro XL', 'Pixel 9 Pro', 'Pixel 9', 'Pixel 9a',
+        'Pixel 8 Pro', 'Pixel 8', 'Pixel 8a',
+        'Pixel 7 Pro', 'Pixel 7', 'Pixel 7a',
+        'Pixel 6 Pro', 'Pixel 6', 'Pixel 6a',
+        'Pixel 5a', 'Pixel 5', 'Pixel 4a 5G', 'Pixel 4a', 'Pixel Fold'
+      ],
+      'General Mobile': [
+        'Tüm General Mobile Modelleri',
+        'GM Era 50', 'GM Era 30', 'GM Phoenix 5G',
+        'GM 24 Pro', 'GM 23 SE', 'GM 23',
+        'GM 22 Pro', 'GM 22 Plus', 'GM 22S', 'GM 22',
+        'GM 21 Pro', 'GM 21 Plus', 'GM 21 New Edition', 'GM 21',
+        'GM 20 Pro', 'GM 20'
       ],
       'Reeder': [
         'Tüm Reeder Modelleri',
-        'Reeder S23 Pro Max', 'Reeder S19 Max Pro S', 'Reeder S19 Max Pro', 'Reeder S19 Max', 'Reeder P13 Blue Max'
+        'Reeder S23 Pro Max', 'Reeder S71',
+        'Reeder S19 Max Pro S', 'Reeder S19 Max Pro', 'Reeder S19 Max',
+        'Reeder P13 Blue Max Pro 2022', 'Reeder P13 Blue Max Pro', 'Reeder P13 Blue Max 2022', 'Reeder P13 Blue Max L 2022', 'Reeder P13 Blue Max Lite', 'Reeder P13 Blue Max', 'Reeder P13 Blue Plus 2022', 'Reeder P13 Blue'
+      ],
+      'Omix': [
+        'Tüm Omix Modelleri',
+        'Omix X7', 'Omix X5', 'Omix X3',
+        'Omix X700', 'Omix X600', 'Omix X500', 'Omix X400', 'Omix X300'
+      ],
+      'Nubia': [
+        'Tüm Nubia Modelleri',
+        'Nubia Z70 Ultra', 'Nubia Z60 Ultra', 'Nubia Z60S Pro', 'Nubia Z50 Ultra', 'Nubia Z50', 'Nubia Z40 Pro',
+        'Nubia Neo 3 GT', 'Nubia Neo 2 5G', 'Nubia Neo 5G',
+        'Nubia Focus Pro 5G', 'Nubia Focus 5G', 'Nubia Music', 'Nubia Flip 5G', 'Nubia V60 Design'
+      ],
+      'RedMagic': [
+        'Tüm RedMagic Modelleri',
+        'RedMagic 10 Pro+', 'RedMagic 10 Pro',
+        'RedMagic 9S Pro+', 'RedMagic 9S Pro', 'RedMagic 9 Pro+', 'RedMagic 9 Pro',
+        'RedMagic 8S Pro+', 'RedMagic 8S Pro', 'RedMagic 8 Pro+', 'RedMagic 8 Pro',
+        'RedMagic 7S Pro', 'RedMagic 7S', 'RedMagic 7 Pro', 'RedMagic 7',
+        'RedMagic 6S Pro', 'RedMagic 6R', 'RedMagic 6 Pro', 'RedMagic 6',
+        'RedMagic 5S', 'RedMagic 5G'
+      ],
+      'Oukitel (Qukitel)': [
+        'Tüm Oukitel Modelleri',
+        'Oukitel WP36', 'Oukitel WP35', 'Oukitel WP33 Pro', 'Oukitel WP32', 'Oukitel WP30 Pro', 'Oukitel WP28', 'Oukitel WP27', 'Oukitel WP26', 'Oukitel WP23 Plus', 'Oukitel WP22', 'Oukitel WP21 Ultra', 'Oukitel WP21', 'Oukitel WP20 Pro', 'Oukitel WP19', 'Oukitel WP18 Pro', 'Oukitel WP15',
+        'Oukitel C57 Pro', 'Oukitel C53', 'Oukitel C51', 'Oukitel C50', 'Oukitel C37', 'Oukitel C36', 'Oukitel C35', 'Oukitel C33', 'Oukitel C32', 'Oukitel C31 Pro', 'Oukitel C25', 'Oukitel C23 Pro', 'Oukitel C21 Pro', 'Oukitel C21',
+        'Oukitel G3', 'Oukitel G2', 'Oukitel G1', 'Oukitel K15 Plus'
+      ],
+      'Realme': [
+        'Tüm Realme Modelleri',
+        'Realme GT 7 Pro', 'Realme GT 6', 'Realme GT 6T', 'Realme GT 5', 'Realme GT 2 Pro',
+        'Realme 14 Pro+', 'Realme 13 Pro+', 'Realme 12 Pro+', 'Realme 12+', 'Realme 12',
+        'Realme 11 Pro+', 'Realme 11', 'Realme 10', 'Realme 9 Pro+', 'Realme 8',
+        'Realme C75', 'Realme C67', 'Realme C65', 'Realme C63', 'Realme C61', 'Realme C55', 'Realme C53', 'Realme C35', 'Realme C25Y', 'Realme C21Y', 'Realme C11'
+      ],
+      'Huawei': [
+        'Tüm Huawei Modelleri',
+        'Huawei Pura 70 Ultra', 'Huawei Pura 70 Pro', 'Huawei Pura 70',
+        'Huawei Mate 60 Pro', 'Huawei Mate 50 Pro', 'Huawei P60 Pro', 'Huawei P50 Pro', 'Huawei P40 Pro', 'Huawei P40 Lite', 'Huawei P30 Pro', 'Huawei P30 Lite',
+        'Huawei Nova 13', 'Huawei Nova 12s', 'Huawei Nova 11 Pro', 'Huawei Nova 11', 'Huawei Nova 10 SE', 'Huawei Nova 9 SE', 'Huawei Nova 9', 'Huawei Y9a', 'Huawei Y6p'
+      ],
+      'Honor': [
+        'Tüm Honor Modelleri',
+        'Honor Magic 7 Pro', 'Honor Magic 6 Pro', 'Honor Magic 5 Pro', 'Honor Magic V3', 'Honor Magic V2',
+        'Honor 200 Pro', 'Honor 200', 'Honor 90', 'Honor 70', 'Honor 50',
+        'Honor X9b', 'Honor X9a', 'Honor X8b', 'Honor X7b', 'Honor X6a'
+      ],
+      'OnePlus': [
+        'Tüm OnePlus Modelleri',
+        'OnePlus 13', 'OnePlus 12', 'OnePlus 12R', 'OnePlus 11', 'OnePlus 10 Pro', 'OnePlus 9 Pro', 'OnePlus 8T',
+        'OnePlus Nord 4', 'OnePlus Nord 3', 'OnePlus Nord CE 4', 'OnePlus Nord CE 3 Lite', 'OnePlus Open'
       ]
     };
 
@@ -2685,7 +2760,7 @@
 
         <div class="p-4 rounded-lg border-2 border-slate-800 bg-slate-50 text-center space-y-3 mt-4">
           <p class="text-xs font-bold text-slate-900">
-            “Yukarıda bilgileri verilen cep telefonunu satın aldım/sattım parasını peşin ödedim/peşin aldım”
+            Bilgileri yazılı cep telefonunu satın aldım/sattım.Parasını peşin ödedim/peşin aldım.
           </p>
           <div class="flex items-end justify-between gap-6 pt-2">
             <div class="text-left text-xs text-slate-700">
@@ -2693,7 +2768,8 @@
               <div><strong>Ad Soyad:</strong> ${u.partyName}</div>
             </div>
             <div class="text-center">
-              ${u.signature ? `<img src="${u.signature}" class="h-16 w-auto mx-auto" />` : '<div class="h-14 w-36 border-b border-slate-400"></div>'}
+              <div class="text-[10px] text-slate-600 italic mb-1">(el yazısıyla okudum ve onaylıyorum yazarak lütfen imzalayın)</div>
+              ${u.signature ? `<img src="${u.signature}" class="h-16 w-auto mx-auto" />` : '<div class="h-14 w-44 border-b border-slate-400 mx-auto"></div>'}
               <div class="text-[10px] font-bold text-slate-600 mt-1 border-t border-slate-400 pt-0.5">İmza</div>
             </div>
           </div>
@@ -2708,90 +2784,132 @@
     }
 
     function tryPrintPdfSheet() {
-      try {
-        window.print();
-      } catch (e) {
-        showToast('Bu cihazda doğrudan yazdırma açılamıyor; PDF İndir veya Aç/Paylaş kullanın.');
-      }
+      handleUsedPhonePdfAction('print');
     }
 
-    async function downloadUsedPhonePdfFile(mode) {
+    function downloadUsedPhonePdfFile(mode) {
+      return handleUsedPhonePdfAction(mode || 'download');
+    }
+
+    async function buildUsedPhonePdfBase64() {
       const sheet = document.getElementById('pdfPrintSheet');
-      const stEl = document.getElementById('pdfStatusMsg');
       const u = (state.usedPhones || []).find(x => x.id === currentPdfRecordId);
       const safeName = u
         ? `Tlph10cu_${(u.model || 'Cihaz').replace(/[^a-zA-Z0-9]+/g, '_')}_${(u.imei || 'IMEI').replace(/\D/g, '')}.pdf`
         : 'Tlph10cu_Ikinci_El_Belgesi.pdf';
 
-      if (stEl) stEl.textContent = 'PDF belgesi hazırlanıyor...';
-
-      // Method 1: html2canvas + jsPDF (works inside Android WebView, Chrome, iOS, desktop)
-      if (window.html2canvas && window.jspdf && window.jspdf.jsPDF) {
-        try {
-          const canvas = await window.html2canvas(sheet, {
-            scale: 2,
-            useCORS: true,
-            backgroundColor: '#FFFFFF',
-            logging: false
-          });
-          const imgData = canvas.toDataURL('image/jpeg', 0.92);
-          const { jsPDF } = window.jspdf;
-          const pdf = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
-          const pageW = pdf.internal.pageSize.getWidth();
-          const pageH = pdf.internal.pageSize.getHeight();
-          const margin = 10;
-          const usableW = pageW - margin * 2;
-          let imgW = usableW;
-          let imgH = (canvas.height * imgW) / canvas.width;
-          if (imgH > pageH - margin * 2) {
-            imgH = pageH - margin * 2;
-            imgW = (canvas.width * imgH) / canvas.height;
-          }
-          const x = (pageW - imgW) / 2;
-          pdf.addImage(imgData, 'JPEG', x, margin, imgW, imgH);
-
-          const blob = pdf.output('blob');
-          if (mode === 'share' && navigator.share && navigator.canShare) {
-            const file = new File([blob], safeName, { type: 'application/pdf' });
-            if (navigator.canShare({ files: [file] })) {
-              await navigator.share({ files: [file], title: safeName, text: 'Tlph10cu İkinci El Alım/Satım Belgesi' });
-              if (stEl) stEl.textContent = 'PDF paylaşım menüsü açıldı.';
-              return;
-            }
-          }
-          pdf.save(safeName);
-          if (stEl) stEl.textContent = `PDF indirildi: ${safeName}`;
-          showToast('PDF belgesi indirildi.');
-          return;
-        } catch (err) {
-          console.error(err);
-        }
+      if (!window.html2canvas || !window.jspdf || !window.jspdf.jsPDF) {
+        return { error: 'PDF kütüphanesi yüklenemedi. İnternet bağlantınızı kontrol edin.', safeName };
       }
 
-      // Fallback: download standalone printable HTML receipt
-      try {
-        const htmlDoc = `<!DOCTYPE html><html lang="tr"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${safeName}</title><style>body{font-family:system-ui,sans-serif;padding:20px;color:#0f172a;max-width:720px;margin:0 auto;}img{max-width:100%;}@media print{.noprint{display:none;}}</style></head><body><button class="noprint" onclick="window.print()" style="margin-bottom:16px;padding:10px 16px;background:#0d9488;color:#fff;border:0;border-radius:8px;font-weight:bold;">Yazdır / PDF Kaydet</button>${sheet.innerHTML}</body></html>`;
-        const blob = new Blob([htmlDoc], { type: 'text/html;charset=utf-8' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = safeName.replace(/\.pdf$/i, '.html');
-        document.body.appendChild(a);
-        a.click();
-        document.body.removeChild(a);
-        URL.revokeObjectURL(url);
-        if (stEl) stEl.textContent = 'Yazdırılabilir belge dosyası indirildi (açıp Yazdır / PDF Kaydet seçebilirsiniz).';
-        showToast('Yazdırılabilir belge indirildi.');
-      } catch (e) {
-        if (stEl) stEl.textContent = 'PDF oluşturulamadı. İnternet bağlantınızı kontrol edip tekrar deneyin.';
-        showToast('PDF oluşturulamadı.');
+      const canvas = await window.html2canvas(sheet, {
+        scale: 2,
+        useCORS: true,
+        allowTaint: true,
+        backgroundColor: '#FFFFFF',
+        logging: false
+      });
+      const imgData = canvas.toDataURL('image/jpeg', 0.92);
+      const { jsPDF } = window.jspdf;
+      const pdf = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+      const pageW = pdf.internal.pageSize.getWidth();
+      const pageH = pdf.internal.pageSize.getHeight();
+      const margin = 10;
+      const usableW = pageW - margin * 2;
+      let imgW = usableW;
+      let imgH = (canvas.height * imgW) / canvas.width;
+      if (imgH > pageH - margin * 2) {
+        imgH = pageH - margin * 2;
+        imgW = (canvas.width * imgH) / canvas.height;
       }
+      const x = (pageW - imgW) / 2;
+      pdf.addImage(imgData, 'JPEG', x, margin, imgW, imgH);
+      const dataUri = pdf.output('datauristring');
+      const base64 = dataUri.includes(',') ? dataUri.split(',')[1] : dataUri;
+      const blob = pdf.output('blob');
+      return { pdf, base64, blob, safeName };
     }
 
-    // ---------- YÖNETİCİ PANELİ 5 DK OTOMATİK ÇIKIŞ ----------
-    const ADMIN_IDLE_LIMIT_SEC = 300;
-    let adminIdleRemaining = ADMIN_IDLE_LIMIT_SEC;
-    let adminIdleInterval = null;
+    async function handleUsedPhonePdfAction(mode) {
+      const stEl = document.getElementById('pdfStatusMsg');
+      if (stEl) stEl.textContent = mode === 'print' ? 'A4 PDF yazdırma servisi hazırlanıyor...' : mode === 'share' ? 'Paylaşım için PDF hazırlanıyor...' : 'PDF dosyası hazırlanıyor...';
+
+      try {
+        const res = await buildUsedPhonePdfBase64();
+        if (res.error) {
+          if (stEl) stEl.textContent = res.error;
+          showToast(res.error);
+          return;
+        }
+        const { pdf, base64, blob, safeName } = res;
+        const nativeBridge = window.Tlph10cuNative;
+
+        // 1. Android APK yerel Java köprüsü (İndir / Paylaş / Yazdır)
+        if (nativeBridge) {
+          if (mode === 'download' && typeof nativeBridge.savePdf === 'function') {
+            const msg = nativeBridge.savePdf(base64, safeName);
+            if (stEl) stEl.textContent = msg || `Dosyalara kaydedildi: İndirilenler/${safeName}`;
+            showToast(msg || 'PDF İndirilenler klasörüne kaydedildi.');
+            return;
+          }
+          if (mode === 'share' && typeof nativeBridge.sharePdf === 'function') {
+            const msg = nativeBridge.sharePdf(base64, safeName);
+            if (stEl) stEl.textContent = msg || 'Android paylaşım menüsü açıldı.';
+            return;
+          }
+          if (mode === 'print' && typeof nativeBridge.printPdf === 'function') {
+            const msg = nativeBridge.printPdf(base64, safeName);
+            if (stEl) stEl.textContent = msg || 'Android yazdırma servisi açıldı.';
+            return;
+          }
+        }
+
+        // 2. Capacitor Filesystem / Share eklenti yedeği (varsa)
+        const capFS = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Filesystem;
+        const capShare = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Share;
+        if (capFS && typeof capFS.writeFile === 'function') {
+          if (mode === 'download') {
+            await capFS.writeFile({ path: safeName, data: base64, directory: 'DOCUMENTS' });
+            if (stEl) stEl.textContent = `PDF kaydedildi: Belgeler/${safeName}`;
+            showToast('PDF cihaz dosyalarına kaydedildi.');
+            return;
+          }
+          if (mode === 'share' && capShare && typeof capShare.share === 'function') {
+            const w = await capFS.writeFile({ path: safeName, data: base64, directory: 'CACHE' });
+            await capShare.share({ title: safeName, text: 'Tlph10cu İkinci El Alım/Satım Belgesi', url: w.uri, dialogTitle: 'PDF Paylaş' });
+            if (stEl) stEl.textContent = 'PDF paylaşım menüsü açıldı.';
+            return;
+          }
+        }
+
+        // 3. Tarayıcı / Masaüstü fallback
+        if (mode === 'print') {
+          try {
+            window.print();
+            if (stEl) stEl.textContent = 'Yazdırma penceresi açıldı.';
+          } catch (e) {
+            pdf.save(safeName);
+            if (stEl) stEl.textContent = 'Yazdırma açılamadı; PDF olarak indirildi.';
+          }
+          return;
+        }
+        if (mode === 'share' && navigator.share && navigator.canShare) {
+          const file = new File([blob], safeName, { type: 'application/pdf' });
+          if (navigator.canShare({ files: [file] })) {
+            await navigator.share({ files: [file], title: safeName, text: 'Tlph10cu İkinci El Alım/Satım Belgesi' });
+            if (stEl) stEl.textContent = 'PDF paylaşım menüsü açıldı.';
+            return;
+          }
+        }
+        pdf.save(safeName);
+        if (stEl) stEl.textContent = `PDF indirildi: ${safeName}`;
+        showToast('PDF belgesi indirildi.');
+      } catch (err) {
+        console.error(err);
+        if (stEl) stEl.textContent = 'PDF işlemi sırasında hata oluştu: ' + (err && err.message ? err.message : 'Bilinmeyen hata');
+        showToast('PDF oluşturulamadı. Lütfen tekrar deneyin.');
+      }
+    }
 
     function resetAdminIdleTimer() {
       if (!state.adminAuthed) return;
