@@ -420,6 +420,7 @@
             <button data-admintab="campEditor" onclick="switchAdminTab('campEditor')" class="admin-subtab px-4 py-2 rounded-xl text-xs font-semibold transition">Kampanya Yönetimi</button>
             <button data-admintab="usedPhone" onclick="switchAdminTab('usedPhone')" class="admin-subtab px-4 py-2 rounded-xl text-xs font-semibold transition">İkinci El</button>
             <button data-admintab="screenPrices" onclick="switchAdminTab('screenPrices')" class="admin-subtab px-4 py-2 rounded-xl text-xs font-semibold transition">Ekran & Batarya</button>
+            <button data-admintab="inventory" onclick="switchAdminTab('inventory')" class="admin-subtab px-4 py-2 rounded-xl text-xs font-semibold transition">Stok Yönetimi</button>
             <button data-admintab="pinSettings" onclick="switchAdminTab('pinSettings')" class="admin-subtab px-4 py-2 rounded-xl text-xs font-semibold transition">Şifre Ayarları</button>
           </div>
           <div class="flex items-center gap-2.5 self-start sm:self-auto">
@@ -700,6 +701,75 @@
           <div id="screenPriceResults" class="max-h-96 overflow-y-auto divide-y divide-slate-100 border border-slate-200 rounded-xl bg-white"></div>
         </div>
 
+        <!-- Admin Subtab: Stok Yönetimi -->
+        <div id="admintab-inventory" class="admin-panel hidden glass-card p-5 space-y-5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+              <h3 class="text-base font-bold text-slate-900 flex items-center gap-2">
+                <i data-lucide="boxes" class="w-4 h-4 text-indigo-600"></i> Stok Yönetimi
+              </h3>
+              <p class="text-xs text-slate-500 mt-0.5">Ürünleri <strong>Teknik Servis</strong> ve <strong>Aksesuar</strong> olarak gruplayın; sesli komutla stok ekleyin veya sorgulayın.</p>
+            </div>
+            <div class="flex items-center gap-2 text-[11px] font-semibold">
+              <span id="invStatTotal" class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700">Toplam: 0 kalem</span>
+              <span id="invStatAcc" class="px-2.5 py-1 rounded-lg bg-teal-50 text-teal-700">Aksesuar: 0</span>
+              <span id="invStatSvc" class="px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-700">Servis: 0</span>
+            </div>
+          </div>
+
+          <!-- Voice Command & Query Card -->
+          <div class="p-4 rounded-2xl border border-indigo-100 bg-gradient-to-br from-indigo-50/70 to-teal-50/60 space-y-3">
+            <div class="flex flex-wrap gap-2">
+              <button type="button" id="invVoiceAddBtn" onclick="startInventoryVoice('add')" class="flex-1 min-w-[160px] py-2.5 px-4 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold flex items-center justify-center gap-2 shadow-sm transition">
+                <i data-lucide="mic" class="w-4 h-4"></i> Sesli Stok Ekle
+              </button>
+              <button type="button" id="invVoiceQueryBtn" onclick="startInventoryVoice('query')" class="flex-1 min-w-[160px] py-2.5 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold flex items-center justify-center gap-2 shadow-sm transition">
+                <i data-lucide="search" class="w-4 h-4"></i> Sesli Stok Sorgula
+              </button>
+            </div>
+            <div class="flex gap-2">
+              <input id="invSmartInput" type="text" placeholder='Örn: "iPhone 17 düz siyah lansman kılıf 3 adet" veya "Redmi 9A ekranımız stokta var mı?"' class="flex-1 px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs focus:ring-2 focus:ring-indigo-500 outline-none" onkeydown="if(event.key==='Enter') runInventorySmartCommand()" />
+              <button type="button" onclick="runInventorySmartCommand()" class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold shrink-0">Uygula</button>
+            </div>
+            <div id="invVoiceFeedback" class="hidden text-xs font-medium px-3 py-2 rounded-xl bg-white border border-slate-200 text-slate-800"></div>
+          </div>
+
+          <!-- Manual Add Form -->
+          <div class="p-4 rounded-2xl border border-slate-200 bg-slate-50/70 space-y-3">
+            <div class="text-xs font-bold text-slate-800">Manuel Stok Ekle</div>
+            <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
+              <div class="sm:col-span-3">
+                <select id="invGroupInput" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-medium">
+                  <option value="Aksesuar">Aksesuar</option>
+                  <option value="Teknik Servis">Teknik Servis</option>
+                </select>
+              </div>
+              <div class="sm:col-span-5">
+                <input id="invNameInput" type="text" placeholder="Ürün adı (örn: Redmi 9A Ekran)" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs" />
+              </div>
+              <div class="sm:col-span-2">
+                <input id="invQtyInput" type="number" min="0" value="1" placeholder="Adet" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs" />
+              </div>
+              <div class="sm:col-span-2">
+                <button type="button" onclick="addInventoryManual()" class="w-full py-2 px-3 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold">+ Ekle</button>
+              </div>
+            </div>
+            <input id="invNoteInput" type="text" placeholder="Not (opsiyonel: renk, raf, kalite vb.)" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs" />
+          </div>
+
+          <!-- Filters & Search -->
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div class="flex gap-1.5 flex-wrap">
+              <button type="button" data-invfilter="Tümü" onclick="setInventoryFilter('Tümü')" class="inv-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-900 text-white">Tümü</button>
+              <button type="button" data-invfilter="Aksesuar" onclick="setInventoryFilter('Aksesuar')" class="inv-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200">Aksesuar</button>
+              <button type="button" data-invfilter="Teknik Servis" onclick="setInventoryFilter('Teknik Servis')" class="inv-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200">Teknik Servis</button>
+            </div>
+            <input id="invSearchInput" type="text" oninput="renderInventoryList()" placeholder="Stokta ara..." class="px-3 py-1.5 rounded-xl border border-slate-300 bg-white text-xs w-full sm:w-56" />
+          </div>
+
+          <div id="invListContainer" class="divide-y divide-slate-100 border border-slate-200 rounded-xl bg-white overflow-hidden"></div>
+        </div>
+
         <!-- Admin Subtab 4: PIN / Password Settings -->
         <div id="admintab-pinSettings" class="admin-panel hidden glass-card p-5 max-w-md space-y-4">
           <div>
@@ -848,6 +918,7 @@
       ],
       orders: [],
       usedPhones: [],
+      inventory: [],
       currentCustomer: null,
       adminPin: '1234',
       adminAuthed: false
@@ -1281,6 +1352,7 @@
           campaigns: state.campaigns,
           orders: state.orders || [],
           usedPhones: state.usedPhones || [],
+          inventory: state.inventory || [],
           currentCustomer: state.currentCustomer,
           adminPin: state.adminPin || '1234'
         };
@@ -1386,6 +1458,7 @@
       if (sub === 'campEditor') renderAdminCampaigns();
       if (sub === 'usedPhone') initUsedPhoneTab();
       if (sub === 'screenPrices') initScreenPricesTab();
+      if (sub === 'inventory') renderInventoryList();
       if (sub === 'pinSettings') {
         ['currentPinInput','newPinInput','confirmPinInput'].forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
         const msg = document.getElementById('pinChangeMsg');
@@ -2911,8 +2984,19 @@
       }
     }
 
-    function resetAdminIdleTimer() {
+    const ADMIN_IDLE_LIMIT_SEC = 300;
+    const ADMIN_IDLE_LIMIT_MS = ADMIN_IDLE_LIMIT_SEC * 1000;
+    let adminIdleDeadline = 0;
+    let adminIdleInterval = null;
+    let adminIdleRemaining = ADMIN_IDLE_LIMIT_SEC;
+    let lastIdleResetTs = 0;
+
+    function resetAdminIdleTimer(force) {
       if (!state.adminAuthed) return;
+      const now = Date.now();
+      if (!force && (now - lastIdleResetTs) < 800) return;
+      lastIdleResetTs = now;
+      adminIdleDeadline = now + ADMIN_IDLE_LIMIT_MS;
       adminIdleRemaining = ADMIN_IDLE_LIMIT_SEC;
       updateAdminIdleDisplay();
     }
@@ -2920,28 +3004,47 @@
     function updateAdminIdleDisplay() {
       const el = document.getElementById('adminIdleTimer');
       if (!el) return;
-      const m = String(Math.floor(adminIdleRemaining / 60)).padStart(2, '0');
-      const sec = String(adminIdleRemaining % 60).padStart(2, '0');
+      const safeSec = Math.max(0, Math.ceil(adminIdleRemaining));
+      const m = String(Math.floor(safeSec / 60)).padStart(2, '0');
+      const sec = String(safeSec % 60).padStart(2, '0');
       el.textContent = `${m}:${sec}`;
+      const badge = document.getElementById('adminIdleBadge');
+      if (badge) {
+        if (safeSec <= 60) {
+          badge.className = 'text-[11px] px-2.5 py-1 rounded-lg bg-rose-100 text-rose-700 font-bold flex items-center gap-1';
+        } else {
+          badge.className = 'text-[11px] px-2.5 py-1 rounded-lg bg-slate-100 text-slate-600 font-medium flex items-center gap-1';
+        }
+      }
+    }
+
+    function performAdminAutoLogout() {
+      stopAdminIdleMonitor();
+      state.adminAuthed = false;
+      const pinEl = document.getElementById('adminPinInput');
+      if (pinEl) pinEl.value = '';
+      renderAdminPanel();
+      switchTab('kiosk');
+      showToast('5 dakika işlem yapılmadığı için yönetici panelinden otomatik çıkış yapıldı.');
+    }
+
+    function tickAdminIdle() {
+      if (!state.adminAuthed) { stopAdminIdleMonitor(); return; }
+      const remMs = adminIdleDeadline - Date.now();
+      adminIdleRemaining = Math.max(0, remMs / 1000);
+      updateAdminIdleDisplay();
+      if (remMs <= 0) {
+        performAdminAutoLogout();
+      }
     }
 
     function startAdminIdleMonitor() {
       stopAdminIdleMonitor();
+      adminIdleDeadline = Date.now() + ADMIN_IDLE_LIMIT_MS;
       adminIdleRemaining = ADMIN_IDLE_LIMIT_SEC;
+      lastIdleResetTs = Date.now();
       updateAdminIdleDisplay();
-      adminIdleInterval = setInterval(() => {
-        if (!state.adminAuthed) { stopAdminIdleMonitor(); return; }
-        adminIdleRemaining -= 1;
-        updateAdminIdleDisplay();
-        if (adminIdleRemaining <= 0) {
-          stopAdminIdleMonitor();
-          state.adminAuthed = false;
-          document.getElementById('adminPinInput').value = '';
-          renderAdminPanel();
-          switchTab('kiosk');
-          showToast('5 dakika işlem yapılmadığı için yönetici panelinden otomatik çıkış yapıldı.');
-        }
-      }, 1000);
+      adminIdleInterval = setInterval(tickAdminIdle, 1000);
     }
 
     function stopAdminIdleMonitor() {
@@ -2951,11 +3054,371 @@
       }
     }
 
-    ['click', 'touchstart', 'keydown', 'input', 'mousemove'].forEach(evt => {
+    ['pointerdown', 'click', 'touchstart', 'keydown', 'input'].forEach(evt => {
       document.addEventListener(evt, () => {
-        if (state.adminAuthed) resetAdminIdleTimer();
+        if (state.adminAuthed) resetAdminIdleTimer(false);
       }, { passive: true });
     });
+
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden && state.adminAuthed && adminIdleDeadline > 0) {
+        tickAdminIdle();
+      }
+    });
+
+    // ---------- STOK YÖNETİMİ (SESLİ EKLEME & SORGULAMA) ----------
+    let currentInvFilter = 'Tümü';
+    let invRecognition = null;
+
+    function normalizeTrInv(str) {
+      return String(str || '')
+        .toLocaleLowerCase('tr-TR')
+        .replace(/[.,!?;:"'()\[\]{}]/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim();
+    }
+
+    function stemTrWord(w) {
+      // Sık kullanılan Türkçe iyelik/çoğul eklerini sadeleştir (örn: ekranımız -> ekran)
+      return w
+        .replace(/(larımız|lerimiz|larını|lerini|ımız|imiz|umuz|ümüz|ları|leri|miz|mız|muz|müz|lar|ler|ı|i|u|ü)$/, '');
+    }
+
+    function extractQtyFromText(text) {
+      const norm = normalizeTrInv(text);
+      const digitMatch = norm.match(/(\d+)\s*(?:adet|tane|ad\.?|parça|kutu)?\b/);
+      if (digitMatch) {
+        const n = parseInt(digitMatch[1], 10);
+        if (!isNaN(n) && n >= 0) {
+          return { qty: n, rawToken: digitMatch[0] };
+        }
+      }
+      const wordMap = {
+        'sıfır': 0, 'sifir': 0,
+        'yirmi': 20, 'on beş': 15, 'onbes': 15, 'on iki': 12, 'on bir': 11,
+        'bir': 1, 'iki': 2, 'üç': 3, 'uc': 3, 'dört': 4, 'dort': 4,
+        'beş': 5, 'bes': 5, 'altı': 6, 'alti': 6, 'yedi': 7,
+        'sekiz': 8, 'dokuz': 9, 'on': 10
+      };
+      for (const [word, val] of Object.entries(wordMap)) {
+        const re = new RegExp(`\b${word}\b(?:\s*(?:adet|tane))?`, 'i');
+        const m = norm.match(re);
+        if (m) return { qty: val, rawToken: m[0] };
+      }
+      return { qty: 1, rawToken: '' };
+    }
+
+    function detectInventoryGroup(text) {
+      const norm = normalizeTrInv(text);
+      const svcKeys = [
+        'ekran', 'batarya', 'pil', 'şarj soket', 'sarj soket', 'soket', 'kamera',
+        'anakart', 'mikrofon', 'hoparlör', 'hoparlor', 'buzzer', 'ahize', 'kasa',
+        'arka kapak', 'kapak', 'entegre', 'flex', 'lcd', 'dokunmatik', 'çıta',
+        'cita', 'servis', 'parça', 'parca', 'tamir', 'iç ekran', 'ic ekran',
+        'titresim', 'titreşim', 'sensör', 'sensor', 'anten'
+      ];
+      if (svcKeys.some(k => norm.includes(k))) return 'Teknik Servis';
+      return 'Aksesuar';
+    }
+
+    function isInventoryQueryText(text) {
+      const norm = normalizeTrInv(text);
+      if (String(text || '').includes('?')) return true;
+      return /\b(var mı|var mi|varmı|varmi|kaldı mı|kaldi mi|kaldımı|kaldimi|mevcut mu|stokta|kaç tane|kac tane|kaç adet|kac adet|bulunuyor mu)\b/.test(norm);
+    }
+
+    function tokenizeInv(str) {
+      const stops = new Set([
+        'var', 'mi', 'mı', 'mu', 'mü', 'varmı', 'varmi', 'kaldı', 'kaldi', 'kaldımı', 'kaldimi',
+        'mevcut', 'stokta', 'stok', 'stoğumuzda', 'stoklarımızda', 'elimizde', 'bizde',
+        'kaç', 'kac', 'tane', 'adet', 'acaba', 'lütfen', 'lutfen', 'ekle', 'kaydet', 'gir',
+        'ekler', 'misin', 'olsun', 'olarak', 'daha', 'stoka', 'stoğa', 'ürün', 'urun', 'bulunuyor'
+      ]);
+      return normalizeTrInv(str)
+        .split(' ')
+        .filter(w => w && w.length >= 1 && !stops.has(w))
+        .map(w => ({ raw: w, stem: stemTrWord(w) || w }));
+    }
+
+    function findBestInventoryMatch(queryText, preferredGroup) {
+      const list = state.inventory || [];
+      if (!list.length) return null;
+      const qTokens = tokenizeInv(queryText);
+      if (!qTokens.length) return null;
+
+      let best = null;
+      let bestScore = 0;
+
+      for (const item of list) {
+        const iTokens = tokenizeInv(item.name + ' ' + (item.note || ''));
+        if (!iTokens.length) continue;
+        let matches = 0;
+        for (const qt of qTokens) {
+          const hit = iTokens.some(it =>
+            it.raw === qt.raw ||
+            it.stem === qt.stem ||
+            (qt.raw.length >= 3 && (it.raw.includes(qt.raw) || qt.raw.includes(it.raw))) ||
+            (qt.stem.length >= 3 && (it.stem.includes(qt.stem) || qt.stem.includes(it.stem)))
+          );
+          if (hit) matches += 1;
+        }
+        const coverage = matches / qTokens.length;
+        const itemCov = matches / iTokens.length;
+        let score = coverage * 0.7 + itemCov * 0.3;
+        if (preferredGroup && item.group === preferredGroup) score += 0.08;
+        if (matches >= 1 && score > bestScore) {
+          bestScore = score;
+          best = item;
+        }
+      }
+      return bestScore >= 0.45 ? best : null;
+    }
+
+    function showInvFeedback(msg, tone) {
+      const el = document.getElementById('invVoiceFeedback');
+      if (!el) return;
+      el.classList.remove('hidden', 'bg-emerald-50', 'border-emerald-200', 'text-emerald-900', 'bg-rose-50', 'border-rose-200', 'text-rose-900', 'bg-indigo-50', 'border-indigo-200', 'text-indigo-900', 'bg-white', 'border-slate-200', 'text-slate-800');
+      if (tone === 'ok') el.classList.add('bg-emerald-50', 'border-emerald-200', 'text-emerald-900');
+      else if (tone === 'miss') el.classList.add('bg-rose-50', 'border-rose-200', 'text-rose-900');
+      else if (tone === 'info') el.classList.add('bg-indigo-50', 'border-indigo-200', 'text-indigo-900');
+      else el.classList.add('bg-white', 'border-slate-200', 'text-slate-800');
+      el.textContent = msg;
+    }
+
+    function cleanProductNameFromCommand(text, qtyInfo) {
+      let s = String(text || '').trim();
+      if (qtyInfo && qtyInfo.rawToken) {
+        const idx = normalizeTrInv(s).indexOf(qtyInfo.rawToken);
+        if (idx !== -1) {
+          s = s.replace(new RegExp(qtyInfo.rawToken.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i'), ' ');
+        }
+      }
+      s = s.replace(/\b(adet|tane|ekle|ekler misin|stoka|stoğa|stok|olarak|kaydet|giriş yap)\b/gi, ' ');
+      s = s.replace(/\s+/g, ' ').trim();
+      if (!s) return '';
+      return s.charAt(0).toLocaleUpperCase('tr-TR') + s.slice(1);
+    }
+
+    function processInventoryQuery(spoken) {
+      const match = findBestInventoryMatch(spoken, null);
+      if (match && Number(match.qty) > 0) {
+        const answer = `Evet, ${match.qty} adet ${match.name} stoklarımızda mevcuttur.`;
+        showInvFeedback(`"${spoken}" → ${answer}`, 'ok');
+        speak(answer);
+      } else {
+        const answer = 'Hayır, kalmadı.';
+        showInvFeedback(`"${spoken}" → ${answer}`, 'miss');
+        speak(answer);
+      }
+    }
+
+    function processInventoryVoiceAdd(spoken) {
+      const qtyInfo = extractQtyFromText(spoken);
+      const qty = Math.max(1, qtyInfo.qty || 1);
+      const group = detectInventoryGroup(spoken);
+      const cleanedName = cleanProductNameFromCommand(spoken, qtyInfo);
+      if (!cleanedName) {
+        const msg = 'Ürün adı anlaşılamadı. Lütfen tekrar söyleyiniz.';
+        showInvFeedback(msg, 'miss');
+        speak(msg);
+        return;
+      }
+      if (!state.inventory) state.inventory = [];
+      const existing = findBestInventoryMatch(cleanedName, group);
+      if (existing && tokenizeInv(existing.name).length === tokenizeInv(cleanedName).length) {
+        existing.qty = Number(existing.qty || 0) + qty;
+        existing.updatedAt = new Date().toLocaleString('tr-TR');
+        saveState();
+        renderInventoryList();
+        const msg = `${existing.group} listesindeki ${existing.name} ürününe ${qty} adet eklendi. Güncel stok: ${existing.qty} adet.`;
+        showInvFeedback(msg, 'ok');
+        speak(`${qty} adet daha eklendi. Toplam ${existing.qty} adet ${existing.name} mevcut.`);
+      } else {
+        state.inventory.unshift({
+          id: 'inv_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
+          group,
+          name: cleanedName,
+          qty,
+          note: 'Sesli komut ile eklendi',
+          updatedAt: new Date().toLocaleString('tr-TR')
+        });
+        saveState();
+        renderInventoryList();
+        const msg = `${group} listesine ${qty} adet ${cleanedName} eklendi.`;
+        showInvFeedback(msg, 'ok');
+        speak(msg);
+      }
+    }
+
+    function runInventorySmartCommand() {
+      const inp = document.getElementById('invSmartInput');
+      const txt = inp ? inp.value.trim() : '';
+      if (!txt) {
+        showToast('Lütfen bir stok ekleme komutu veya sorgu yazın.');
+        return;
+      }
+      if (isInventoryQueryText(txt)) {
+        processInventoryQuery(txt);
+      } else {
+        processInventoryVoiceAdd(txt);
+      }
+      inp.value = '';
+    }
+
+    function startInventoryVoice(mode) {
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SR) {
+        showInvFeedback('Tarayıcınız sesli tanımayı desteklemiyor. Yukarıdaki kutuya yazıp Uygula diyebilirsiniz.', 'miss');
+        return;
+      }
+      if (invRecognition) {
+        try { invRecognition.stop(); } catch (e) {}
+      }
+      try {
+        invRecognition = new SR();
+        invRecognition.lang = 'tr-TR';
+        invRecognition.interimResults = false;
+        invRecognition.maxAlternatives = 1;
+        const btn = document.getElementById(mode === 'query' ? 'invVoiceQueryBtn' : 'invVoiceAddBtn');
+        const oldHtml = btn ? btn.innerHTML : '';
+        if (btn) btn.innerHTML = 'Dinleniyor...';
+        showInvFeedback(mode === 'query' ? 'Dinliyorum... Örn: "Redmi 9A ekranımız stokta var mı?"' : 'Dinliyorum... Örn: "iPhone 17 düz siyah lansman kılıf 3 adet"', 'info');
+
+        invRecognition.onresult = (ev) => {
+          const spoken = (ev.results && ev.results[0] && ev.results[0][0]) ? ev.results[0][0].transcript.trim() : '';
+          if (btn) btn.innerHTML = oldHtml;
+          if (window.lucide) lucide.createIcons();
+          if (!spoken) return;
+          const inp = document.getElementById('invSmartInput');
+          if (inp) inp.value = spoken;
+          if (mode === 'query' || isInventoryQueryText(spoken)) {
+            processInventoryQuery(spoken);
+          } else {
+            processInventoryVoiceAdd(spoken);
+          }
+        };
+        invRecognition.onerror = () => {
+          if (btn) btn.innerHTML = oldHtml;
+          if (window.lucide) lucide.createIcons();
+          showInvFeedback('Ses algılanamadı. Lütfen tekrar deneyin.', 'miss');
+        };
+        invRecognition.onend = () => {
+          if (btn) btn.innerHTML = oldHtml;
+          if (window.lucide) lucide.createIcons();
+        };
+        invRecognition.start();
+      } catch (e) {
+        showInvFeedback('Mikrofon başlatılamadı.', 'miss');
+      }
+    }
+
+    function addInventoryManual() {
+      const group = document.getElementById('invGroupInput').value;
+      const name = document.getElementById('invNameInput').value.trim();
+      const qty = Math.max(0, parseInt(document.getElementById('invQtyInput').value, 10) || 0);
+      const note = document.getElementById('invNoteInput').value.trim();
+      if (!name) {
+        showToast('Lütfen ürün adı girin.');
+        return;
+      }
+      if (!state.inventory) state.inventory = [];
+      state.inventory.unshift({
+        id: 'inv_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
+        group,
+        name,
+        qty,
+        note,
+        updatedAt: new Date().toLocaleString('tr-TR')
+      });
+      saveState();
+      document.getElementById('invNameInput').value = '';
+      document.getElementById('invQtyInput').value = '1';
+      document.getElementById('invNoteInput').value = '';
+      renderInventoryList();
+      showToast(`${group} listesine ${qty} adet eklendi.`);
+    }
+
+    function adjustInventoryQty(id, delta) {
+      const item = (state.inventory || []).find(x => x.id === id);
+      if (!item) return;
+      item.qty = Math.max(0, Number(item.qty || 0) + delta);
+      item.updatedAt = new Date().toLocaleString('tr-TR');
+      saveState();
+      renderInventoryList();
+    }
+
+    function deleteInventoryItem(id) {
+      state.inventory = (state.inventory || []).filter(x => x.id !== id);
+      saveState();
+      renderInventoryList();
+      showToast('Stok kaydı silindi.');
+    }
+
+    function setInventoryFilter(filter) {
+      currentInvFilter = filter;
+      document.querySelectorAll('.inv-filter-btn').forEach(btn => {
+        const active = btn.dataset.invfilter === filter;
+        btn.className = 'inv-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold ' +
+          (active ? 'bg-slate-900 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200');
+      });
+      renderInventoryList();
+    }
+
+    function renderInventoryList() {
+      const list = state.inventory || [];
+      const accCount = list.filter(x => x.group === 'Aksesuar').reduce((s, x) => s + Number(x.qty || 0), 0);
+      const svcCount = list.filter(x => x.group === 'Teknik Servis').reduce((s, x) => s + Number(x.qty || 0), 0);
+      const tEl = document.getElementById('invStatTotal');
+      const aEl = document.getElementById('invStatAcc');
+      const sEl = document.getElementById('invStatSvc');
+      if (tEl) tEl.textContent = `Toplam: ${list.length} kalem`;
+      if (aEl) aEl.textContent = `Aksesuar: ${accCount}`;
+      if (sEl) sEl.textContent = `Servis: ${svcCount}`;
+
+      const q = normalizeTrInv((document.getElementById('invSearchInput') || {}).value || '');
+      const filtered = list.filter(item => {
+        if (currentInvFilter !== 'Tümü' && item.group !== currentInvFilter) return false;
+        if (q && !normalizeTrInv(item.name + ' ' + (item.note || '') + ' ' + item.group).includes(q)) return false;
+        return true;
+      });
+
+      const box = document.getElementById('invListContainer');
+      if (!box) return;
+      if (!filtered.length) {
+        box.innerHTML = '<div class="p-6 text-center text-xs text-slate-400">Bu filtrede kayıtlı stok ürünü bulunmuyor. Yukarıdan manuel veya sesli komutla ekleyebilirsiniz.</div>';
+        return;
+      }
+      box.innerHTML = filtered.map(item => {
+        const qty = Number(item.qty || 0);
+        const qtyCls = qty === 0
+          ? 'bg-rose-100 text-rose-700'
+          : (qty <= 2 ? 'bg-amber-100 text-amber-800' : 'bg-emerald-100 text-emerald-800');
+        const grpCls = item.group === 'Teknik Servis'
+          ? 'bg-indigo-50 text-indigo-700 border-indigo-200'
+          : 'bg-teal-50 text-teal-700 border-teal-200';
+        return `
+          <div class="p-3.5 flex flex-wrap sm:flex-nowrap items-center justify-between gap-3 hover:bg-slate-50/70 transition">
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="text-[10px] font-bold px-2 py-0.5 rounded-md border ${grpCls}">${item.group}</span>
+                <span class="text-sm font-semibold text-slate-900">${item.name}</span>
+              </div>
+              ${item.note ? `<div class="text-[11px] text-slate-500 mt-0.5">${item.note}</div>` : ''}
+              <div class="text-[10px] text-slate-400 mt-0.5">Güncelleme: ${item.updatedAt || '—'}</div>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <button type="button" onclick="adjustInventoryQty('${item.id}', -1)" class="w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-sm">−</button>
+              <span class="min-w-[68px] text-center px-2 py-1 rounded-lg text-xs font-bold ${qtyCls}">${qty === 0 ? 'Tükendi (0)' : qty + ' adet'}</span>
+              <button type="button" onclick="adjustInventoryQty('${item.id}', 1)" class="w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-sm">+</button>
+              <button type="button" onclick="deleteInventoryItem('${item.id}')" class="w-8 h-8 rounded-lg text-rose-500 hover:bg-rose-50 flex items-center justify-center" title="Sil">
+                <i data-lucide="trash-2" class="w-4 h-4"></i>
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+      if (window.lucide) lucide.createIcons();
+    }
 
     // ---------- INIT ----------
     window.addEventListener('DOMContentLoaded', () => {
