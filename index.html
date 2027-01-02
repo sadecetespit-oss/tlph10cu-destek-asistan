@@ -188,6 +188,15 @@
         <h1 class="text-sm sm:text-base font-bold text-slate-900 truncate">Tlph10cu Destek Asistanı</h1>
       </div>
       <div class="flex items-center gap-2">
+        <select id="headerLangSelect" onchange="setAppLang(this.value)" class="px-2 py-1.5 rounded-xl text-xs font-bold border border-slate-200 bg-slate-50 text-slate-700">
+          <option value="tr">TR</option>
+          <option value="en">EN</option>
+          <option value="es">ES</option>
+          <option value="ru">RU</option>
+          <option value="zh">中文</option>
+          <option value="fr">FR</option>
+          <option value="it">IT</option>
+        </select>
         <button id="wakeWordBtn" onclick="toggleWakeWord()" class="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold border border-slate-200 bg-slate-50 text-slate-600 hover:bg-teal-50 transition">
           <i data-lucide="mic" class="w-3.5 h-3.5"></i>
           <span id="wakeWordLabel">Sesli Tetikleyici: Kapalı</span>
@@ -285,6 +294,20 @@
             </span>
             <i data-lucide="chevron-right" class="w-5 h-5 opacity-80"></i>
           </button>
+        </div>
+
+        <!-- Dil Seçenekleri -->
+        <div id="homeLangBar" class="mt-6 px-1">
+          <div class="text-[11px] font-bold text-slate-500 text-center mb-2" id="homeLangTitle">Dil / Language</div>
+          <div class="flex flex-wrap justify-center gap-1.5">
+            <button type="button" data-lang="tr" onclick="setAppLang('tr')" class="lang-btn px-2.5 py-1.5 rounded-xl text-[11px] font-bold transition">TR</button>
+            <button type="button" data-lang="en" onclick="setAppLang('en')" class="lang-btn px-2.5 py-1.5 rounded-xl text-[11px] font-bold transition">EN</button>
+            <button type="button" data-lang="es" onclick="setAppLang('es')" class="lang-btn px-2.5 py-1.5 rounded-xl text-[11px] font-bold transition">ES</button>
+            <button type="button" data-lang="ru" onclick="setAppLang('ru')" class="lang-btn px-2.5 py-1.5 rounded-xl text-[11px] font-bold transition">RU</button>
+            <button type="button" data-lang="zh" onclick="setAppLang('zh')" class="lang-btn px-2.5 py-1.5 rounded-xl text-[11px] font-bold transition">中文</button>
+            <button type="button" data-lang="fr" onclick="setAppLang('fr')" class="lang-btn px-2.5 py-1.5 rounded-xl text-[11px] font-bold transition">FR</button>
+            <button type="button" data-lang="it" onclick="setAppLang('it')" class="lang-btn px-2.5 py-1.5 rounded-xl text-[11px] font-bold transition">IT</button>
+          </div>
         </div>
       </div>
 
@@ -990,21 +1013,21 @@
             <h3 class="text-base font-bold text-slate-900 flex items-center gap-2">
               <i data-lucide="smartphone" class="w-4 h-4 text-indigo-600"></i> Cep Telefonu Paneli (Vitrin Yönetimi)
             </h3>
-            <p class="text-xs text-slate-500 mt-0.5">Mağazadaki sıfır ve ikinci el cep telefonlarının fotoğraflarını, kısa videolarını ve özelliklerini ekleyin. Müşteriler <strong>Cep Telefonu</strong> sekmesinde anında görür.</p>
+            <p class="text-xs text-slate-500 mt-0.5">Mağazadaki sıfır ve ikinci el cep telefonlarının fotoğraflarını, videolarını ve teknik özelliklerini hızlıca seçip ekleyin.</p>
           </div>
 
-          <div class="p-4 rounded-2xl border border-slate-200 bg-slate-50/70 space-y-3">
+          <div class="p-4 rounded-2xl border border-slate-200 bg-slate-50/70 space-y-4">
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <div>
                 <label class="block text-[11px] font-bold text-slate-600 mb-1">Cihaz Durumu</label>
-                <select id="peCondition" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-semibold">
+                <select id="peCondition" onchange="updatePeBatteryField()" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-semibold">
                   <option value="Sıfır">Sıfır Cep Telefonu</option>
                   <option value="İkinci El">İkinci El Cep Telefonu</option>
                 </select>
               </div>
               <div>
                 <label class="block text-[11px] font-bold text-slate-600 mb-1">Marka</label>
-                <select id="peBrand" onchange="populatePhoneEditorModels()" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs"></select>
+                <select id="peBrand" onchange="populatePhoneEditorModels(); updatePeBatteryField();" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs"></select>
               </div>
               <div>
                 <label class="block text-[11px] font-bold text-slate-600 mb-1">Model</label>
@@ -1043,14 +1066,81 @@
               </div>
             </div>
 
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
               <div>
-                <label class="block text-[11px] font-bold text-slate-600 mb-1">Garanti / Pil Durumu</label>
-                <input id="peWarranty" type="text" placeholder="Örn: 24 Ay Garantili / Pil %94" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs" />
+                <label class="block text-[11px] font-bold text-slate-600 mb-1">Kutu Durumu</label>
+                <select id="peBox" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs">
+                  <option value="Var">Var</option>
+                  <option value="Yok">Yok</option>
+                </select>
               </div>
               <div>
-                <label class="block text-[11px] font-bold text-slate-600 mb-1">Ek Özellikler / Açıklama</label>
-                <input id="peNotes" type="text" placeholder="Örn: Kutu, fatura, orijinal şarj mevcut" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs" />
+                <label class="block text-[11px] font-bold text-slate-600 mb-1">Fatura Durumu</label>
+                <select id="peInvoice" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs">
+                  <option value="Var">Var</option>
+                  <option value="Yok">Yok</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-[11px] font-bold text-slate-600 mb-1">Orijinal Şarj Aleti</label>
+                <select id="peCharger" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs">
+                  <option value="Var">Var</option>
+                  <option value="Yok">Yok</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-[11px] font-bold text-slate-600 mb-1">Garanti Durumu</label>
+                <select id="peWarranty" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs">
+                  <option value="24 Ay Garantili">24 Ay Garantili</option>
+                  <option value="12 Ay Garantili">12 Ay Garantili</option>
+                  <option value="6 Ay Garantili">6 Ay Garantili</option>
+                  <option value="3 Ay Mağaza Garantili">3 Ay Mağaza Garantili</option>
+                  <option value="Garantisi Bitmiş / Yok">Garantisi Bitmiş / Yok</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+              <div>
+                <label class="block text-[11px] font-bold text-slate-600 mb-1">Pil Sağlığı</label>
+                <select id="peBatteryLevel" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs">
+                  <option value="İyi">İyi</option>
+                  <option value="Orta">Orta</option>
+                  <option value="Kötü">Kötü</option>
+                </select>
+                <div id="peBatteryPctWrap" class="hidden flex items-center gap-1">
+                  <span class="text-xs font-bold text-slate-600 px-2 py-2 rounded-l-xl bg-slate-200 border border-r-0 border-slate-300">%</span>
+                  <input id="peBatteryPct" type="number" min="1" max="100" placeholder="Örn: 92" class="w-full px-3 py-2 rounded-r-xl border border-slate-300 bg-white text-xs" />
+                </div>
+              </div>
+              <div>
+                <label class="block text-[11px] font-bold text-slate-600 mb-1">Kulaklık Tipi</label>
+                <select id="peHeadphone" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs">
+                  <option value="Standart">Standart</option>
+                  <option value="Type-C">Type-C</option>
+                  <option value="Lightning">Lightning</option>
+                  <option value="Kablosuz">Kablosuz</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-[11px] font-bold text-slate-600 mb-1">Kayıt Durumu</label>
+                <select id="peRegistration" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs">
+                  <option value="Yurtiçi">Yurtiçi</option>
+                  <option value="Yurtdışı">Yurtdışı</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-[11px] font-bold text-slate-600 mb-1">Android Sürümü</label>
+                <select id="peAndroidVer" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs">
+                  <option value="Belirtilmedi / iOS">Belirtilmedi / iOS</option>
+                  <option value="Android 16">Android 16</option>
+                  <option value="Android 15">Android 15</option>
+                  <option value="Android 14">Android 14</option>
+                  <option value="Android 13">Android 13</option>
+                  <option value="Android 12">Android 12</option>
+                  <option value="Android 11">Android 11</option>
+                  <option value="Android 10">Android 10</option>
+                </select>
               </div>
             </div>
 
@@ -1072,15 +1162,26 @@
 
               <div class="p-3 rounded-xl border border-slate-200 bg-white space-y-2">
                 <div class="text-[11px] font-bold text-slate-700">Tanıtım Videosu (Opsiyonel, maks. 4 MB)</div>
-                <label class="flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold cursor-pointer">
-                  <i data-lucide="video" class="w-4 h-4 text-rose-600"></i> Video Seç / Çek
-                  <input type="file" accept="video/*" class="hidden" onchange="handlePhoneEditorVideo(this)" />
-                </label>
+                <div class="grid grid-cols-2 gap-2">
+                  <label class="flex items-center justify-center gap-1.5 px-2 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold cursor-pointer">
+                    <i data-lucide="video" class="w-4 h-4"></i> Kameradan Çek
+                    <input type="file" accept="video/*" capture="environment" class="hidden" onchange="handlePhoneEditorVideo(this)" />
+                  </label>
+                  <label class="flex items-center justify-center gap-1.5 px-2 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold cursor-pointer">
+                    <i data-lucide="film" class="w-4 h-4 text-rose-600"></i> Galeriden Seç
+                    <input type="file" accept="video/*" class="hidden" onchange="handlePhoneEditorVideo(this)" />
+                  </label>
+                </div>
                 <div id="peVideoPreview" class="text-[11px] text-slate-500"></div>
               </div>
             </div>
 
-            <button type="button" onclick="saveShowcasePhone()" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold flex items-center justify-center gap-2 transition">
+            <div>
+              <label class="block text-[11px] font-bold text-slate-600 mb-1">Diğer Açıklamalar</label>
+              <textarea id="peNotes" rows="4" placeholder="Cihazın kozmetik durumu, değişen parça bilgisi, aksesuar detayları veya müşteriye iletmek istediğiniz diğer notları yazın..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-xs leading-relaxed resize-y focus:ring-2 focus:ring-indigo-500 outline-none"></textarea>
+            </div>
+
+            <button type="button" onclick="saveShowcasePhone()" class="w-full py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold flex items-center justify-center gap-2 transition shadow-sm">
               <i data-lucide="plus-circle" class="w-4 h-4"></i> Cep Telefonunu Vitrine Ekle
             </button>
           </div>
@@ -3869,6 +3970,382 @@
       }, 1050);
     }
 
+    // ---------- ÇOKLU DİL DESTEĞİ (TR, EN, ES, RU, ZH, FR, IT) ----------
+    const I18N = {
+      tr: {
+        locale: 'tr-TR',
+        langTitle: 'Dil / Language',
+        home: 'Ana Sayfa',
+        mKiosk: 'Müşteri kayıt formu',
+        mShelves: 'Raf ve Ürün Rehberi',
+        mPhones: 'Cep Telefonu',
+        mOrders: 'Sipariş Paneli',
+        mCampaigns: 'Kampanyalar',
+        mSocial: 'Mağazayı Puanla & Takip Et',
+        navKiosk: 'Müşteri Kayıt',
+        navShelves: 'Raf Rehberi',
+        navPhones: 'Cep Telefonu',
+        navOrders: 'Sipariş Paneli',
+        navCampaigns: 'Kampanyalar',
+        navSocial: 'Puanla & Takip Et',
+        phTitle: 'Cep Telefonu Vitrini',
+        phSub: 'Mağazamızdaki sıfır ve ikinci el cep telefonlarını inceleyin veya sesle hemen arayın.',
+        phNew: 'Sıfır Cep Telefonu',
+        phUsed: 'İkinci El Cep Telefonu',
+        phVoice: 'Sesle Ara',
+        phVoiceWait: 'Vitrin açılıyor... Aradığınız telefon modelini söyleyin.',
+        phVoiceListening: 'Dinliyorum... Aradığınız cep telefonu modelini söyleyin.',
+        phVoiceEmpty: 'Eşleşen cep telefonu bulunamadı. Başka bir model söyleyebilir veya yazabilirsiniz.',
+        phCatEmpty: 'Bu kategoride henüz vitrine eklenmiş cep telefonu bulunmuyor.',
+        phAskPrice: 'Fiyat Sorunuz',
+        phViewMedia: 'Görselleri & Videoyu İncele',
+        phBox: 'Kutu',
+        phInvoice: 'Fatura',
+        phCharger: 'Orijinal Şarj',
+        phBattery: 'Pil Sağlığı',
+        phHeadphone: 'Kulaklık',
+        phReg: 'Kayıt',
+        phAndroid: 'Android',
+        socTitle: 'Mağazayı Puanla & Takip Et',
+        socSub: 'Bizi desteklemek, yorum bırakmak ve yeni ürünlerimizi görmek için aşağıdaki bağlantılara dokunun.',
+        socGoogle: 'Google İşletme Yorumlarımız',
+        socInsta: 'Instagram Sayfamız',
+        socYt: 'YouTube Kanalımız',
+        condNew: 'Sıfır',
+        condUsed: 'İkinci El',
+        clear: 'Temizle',
+        greeting: 'Hoş geldiniz size ben yardımcı olacağım. Lütfen sesli yanıt vererek sorularıma ve isteyeceğim bilgileri cevaplayınız.'
+      },
+      en: {
+        locale: 'en-US',
+        langTitle: 'Language',
+        home: 'Home',
+        mKiosk: 'Customer Registration',
+        mShelves: 'Shelf & Product Guide',
+        mPhones: 'Mobile Phones',
+        mOrders: 'Order Panel',
+        mCampaigns: 'Promotions',
+        mSocial: 'Rate & Follow Us',
+        navKiosk: 'Registration',
+        navShelves: 'Shelf Guide',
+        navPhones: 'Phones',
+        navOrders: 'Orders',
+        navCampaigns: 'Promotions',
+        navSocial: 'Rate & Follow',
+        phTitle: 'Mobile Phone Showcase',
+        phSub: 'Browse brand-new and pre-owned phones in our store or search by voice.',
+        phNew: 'New Phones',
+        phUsed: 'Used Phones',
+        phVoice: 'Voice Search',
+        phVoiceWait: 'Opening showcase... Say the phone model you are looking for.',
+        phVoiceListening: 'Listening... Please say the phone model.',
+        phVoiceEmpty: 'No matching phones found. Try saying or typing another model.',
+        phCatEmpty: 'No phones listed in this category yet.',
+        phAskPrice: 'Ask for Price',
+        phViewMedia: 'View Photos & Video',
+        phBox: 'Box',
+        phInvoice: 'Invoice',
+        phCharger: 'Orig. Charger',
+        phBattery: 'Battery',
+        phHeadphone: 'Headset',
+        phReg: 'Registration',
+        phAndroid: 'Android',
+        socTitle: 'Rate & Follow Our Store',
+        socSub: 'Tap below to leave a review and follow our latest products and updates.',
+        socGoogle: 'Google Business Reviews',
+        socInsta: 'Our Instagram Page',
+        socYt: 'Our YouTube Channel',
+        condNew: 'New',
+        condUsed: 'Used',
+        clear: 'Clear',
+        greeting: 'Welcome, I will assist you. Please answer my questions using your voice.'
+      },
+      es: {
+        locale: 'es-ES',
+        langTitle: 'Idioma',
+        home: 'Inicio',
+        mKiosk: 'Registro de Cliente',
+        mShelves: 'Guía de Estantes',
+        mPhones: 'Teléfonos Móviles',
+        mOrders: 'Panel de Pedidos',
+        mCampaigns: 'Promociones',
+        mSocial: 'Calificar y Seguir',
+        navKiosk: 'Registro',
+        navShelves: 'Estantes',
+        navPhones: 'Teléfonos',
+        navOrders: 'Pedidos',
+        navCampaigns: 'Promociones',
+        navSocial: 'Seguirnos',
+        phTitle: 'Vitrina de Teléfonos',
+        phSub: 'Explora teléfonos nuevos y de segunda mano o busca por voz.',
+        phNew: 'Nuevos',
+        phUsed: 'Segunda Mano',
+        phVoice: 'Buscar por Voz',
+        phVoiceWait: 'Abriendo vitrina... Di el modelo de teléfono que buscas.',
+        phVoiceListening: 'Escuchando... Di el modelo de teléfono.',
+        phVoiceEmpty: 'No se encontraron teléfonos coincidentes.',
+        phCatEmpty: 'Aún no hay teléfonos en esta categoría.',
+        phAskPrice: 'Consultar Precio',
+        phViewMedia: 'Ver Fotos y Video',
+        phBox: 'Caja',
+        phInvoice: 'Factura',
+        phCharger: 'Cargador Orig.',
+        phBattery: 'Batería',
+        phHeadphone: 'Auriculares',
+        phReg: 'Registro',
+        phAndroid: 'Android',
+        socTitle: 'Califica y Síguenos',
+        socSub: 'Toca abajo para dejar tu reseña y seguir nuestras novedades.',
+        socGoogle: 'Reseñas en Google',
+        socInsta: 'Nuestro Instagram',
+        socYt: 'Nuestro Canal de YouTube',
+        condNew: 'Nuevo',
+        condUsed: 'Usado',
+        clear: 'Limpiar',
+        greeting: 'Bienvenido, le ayudaré. Por favor responda a mis preguntas usando su voz.'
+      },
+      ru: {
+        locale: 'ru-RU',
+        langTitle: 'Язык',
+        home: 'Главная',
+        mKiosk: 'Регистрация клиента',
+        mShelves: 'Гид по полкам',
+        mPhones: 'Смартфоны',
+        mOrders: 'Панель заказов',
+        mCampaigns: 'Акции',
+        mSocial: 'Оценить и подписаться',
+        navKiosk: 'Регистрация',
+        navShelves: 'Полки',
+        navPhones: 'Смартфоны',
+        navOrders: 'Заказы',
+        navCampaigns: 'Акции',
+        navSocial: 'Соцсети',
+        phTitle: 'Витрина смартфонов',
+        phSub: 'Смотрите новые и б/у смартфоны или ищите голосом.',
+        phNew: 'Новые',
+        phUsed: 'Б/У',
+        phVoice: 'Голосовой поиск',
+        phVoiceWait: 'Открываю витрину... Назовите модель телефона.',
+        phVoiceListening: 'Слушаю... Назовите модель телефона.',
+        phVoiceEmpty: 'Подходящих моделей не найдено.',
+        phCatEmpty: 'В этой категории пока нет телефонов.',
+        phAskPrice: 'Уточните цену',
+        phViewMedia: 'Фото и видео',
+        phBox: 'Коробка',
+        phInvoice: 'Чек',
+        phCharger: 'Ориг. зарядка',
+        phBattery: 'Аккумулятор',
+        phHeadphone: 'Наушники',
+        phReg: 'Регистрация',
+        phAndroid: 'Android',
+        socTitle: 'Оцените и подпишитесь',
+        socSub: 'Оставьте отзыв и следите за нашими новинками.',
+        socGoogle: 'Отзывы в Google',
+        socInsta: 'Наш Instagram',
+        socYt: 'Наш YouTube канал',
+        condNew: 'Новый',
+        condUsed: 'Б/У',
+        clear: 'Очистить',
+        greeting: 'Добро пожаловать, я вам помогу. Пожалуйста, отвечайте на вопросы голосом.'
+      },
+      zh: {
+        locale: 'zh-CN',
+        langTitle: '语言',
+        home: '首页',
+        mKiosk: '客户登记表',
+        mShelves: '货架与产品指南',
+        mPhones: '手机展示',
+        mOrders: '订单面板',
+        mCampaigns: '优惠活动',
+        mSocial: '评价与关注',
+        navKiosk: '客户登记',
+        navShelves: '货架指南',
+        navPhones: '手机',
+        navOrders: '订单',
+        navCampaigns: '活动',
+        navSocial: '关注我们',
+        phTitle: '手机展柜',
+        phSub: '浏览店内全新和二手手机，或使用语音快速搜索。',
+        phNew: '全新手机',
+        phUsed: '二手手机',
+        phVoice: '语音搜索',
+        phVoiceWait: '展柜开启中... 请说出您要查找的手机型号。',
+        phVoiceListening: '正在聆听... 请说出手机型号。',
+        phVoiceEmpty: '未找到匹配的手机，请重试或输入型号。',
+        phCatEmpty: '该分类暂无上架手机。',
+        phAskPrice: '询价',
+        phViewMedia: '查看图片和视频',
+        phBox: '包装盒',
+        phInvoice: '发票',
+        phCharger: '原装充电器',
+        phBattery: '电池健康',
+        phHeadphone: '耳机类型',
+        phReg: '注册状态',
+        phAndroid: 'Android',
+        socTitle: '评价与关注门店',
+        socSub: '点击下方链接留下评价并关注我们的最新动态。',
+        socGoogle: 'Google 商家评价',
+        socInsta: 'Instagram 主页',
+        socYt: 'YouTube 频道',
+        condNew: '全新',
+        condUsed: '二手',
+        clear: '清除',
+        greeting: '欢迎光临，我来为您服务。请用语音回答我的问题。'
+      },
+      fr: {
+        locale: 'fr-FR',
+        langTitle: 'Langue',
+        home: 'Accueil',
+        mKiosk: 'Fiche Client',
+        mShelves: 'Guide des Rayons',
+        mPhones: 'Téléphones',
+        mOrders: 'Commandes',
+        mCampaigns: 'Promotions',
+        mSocial: 'Noter & Suivre',
+        navKiosk: 'Fiche Client',
+        navShelves: 'Rayons',
+        navPhones: 'Téléphones',
+        navOrders: 'Commandes',
+        navCampaigns: 'Promos',
+        navSocial: 'Suivre',
+        phTitle: 'Vitrine Téléphones',
+        phSub: 'Découvrez nos téléphones neufs et d’occasion ou recherchez par la voix.',
+        phNew: 'Neufs',
+        phUsed: 'Occasion',
+        phVoice: 'Recherche Vocale',
+        phVoiceWait: 'Ouverture de la vitrine... Dites le modèle recherché.',
+        phVoiceListening: 'Écoute en cours... Dites le modèle.',
+        phVoiceEmpty: 'Aucun téléphone correspondant trouvé.',
+        phCatEmpty: 'Aucun téléphone dans cette catégorie pour le moment.',
+        phAskPrice: 'Demander le prix',
+        phViewMedia: 'Voir Photos & Vidéo',
+        phBox: 'Boîte',
+        phInvoice: 'Facture',
+        phCharger: 'Chargeur Orig.',
+        phBattery: 'Batterie',
+        phHeadphone: 'Écouteurs',
+        phReg: 'Enreg.',
+        phAndroid: 'Android',
+        socTitle: 'Noter & Suivre le Magasin',
+        socSub: 'Appuyez ci-dessous pour laisser un avis et suivre nos actualités.',
+        socGoogle: 'Avis Google',
+        socInsta: 'Notre Instagram',
+        socYt: 'Notre Chaîne YouTube',
+        condNew: 'Neuf',
+        condUsed: 'Occasion',
+        clear: 'Effacer',
+        greeting: 'Bienvenue, je vais vous aider. Veuillez répondre à mes questions par la voix.'
+      },
+      it: {
+        locale: 'it-IT',
+        langTitle: 'Lingua',
+        home: 'Home',
+        mKiosk: 'Modulo Cliente',
+        mShelves: 'Guida Scaffali',
+        mPhones: 'Telefoni',
+        mOrders: 'Ordini',
+        mCampaigns: 'Promozioni',
+        mSocial: 'Valuta & Seguici',
+        navKiosk: 'Registrazione',
+        navShelves: 'Scaffali',
+        navPhones: 'Telefoni',
+        navOrders: 'Ordini',
+        navCampaigns: 'Promo',
+        navSocial: 'Seguici',
+        phTitle: 'Vetrina Telefoni',
+        phSub: 'Esplora telefoni nuovi e usati o cerca con la voce.',
+        phNew: 'Nuovi',
+        phUsed: 'Usati',
+        phVoice: 'Cerca a Voce',
+        phVoiceWait: 'Apertura vetrina... Pronuncia il modello cercato.',
+        phVoiceListening: 'In ascolto... Pronuncia il modello.',
+        phVoiceEmpty: 'Nessun telefono corrispondente trovato.',
+        phCatEmpty: 'Nessun telefono presente in questa categoria.',
+        phAskPrice: 'Chiedi prezzo',
+        phViewMedia: 'Vedi Foto & Video',
+        phBox: 'Scatola',
+        phInvoice: 'Fattura',
+        phCharger: 'Caricatore Orig.',
+        phBattery: 'Batteria',
+        phHeadphone: 'Cuffie',
+        phReg: 'Registrazione',
+        phAndroid: 'Android',
+        socTitle: 'Valuta & Seguici',
+        socSub: 'Tocca qui sotto per lasciare una recensione e seguirci.',
+        socGoogle: 'Recensioni Google',
+        socInsta: 'La nostra pagina Instagram',
+        socYt: 'Il nostro canale YouTube',
+        condNew: 'Nuovo',
+        condUsed: 'Usato',
+        clear: 'Pulisci',
+        greeting: 'Benvenuto, la aiuterò io. Per favore risponda alle domande con la voce.'
+      }
+    };
+
+    let currentAppLang = 'tr';
+    function t(key) {
+      return (I18N[currentAppLang] && I18N[currentAppLang][key]) || I18N.tr[key] || key;
+    }
+
+    function setAppLang(lang) {
+      if (!I18N[lang]) lang = 'tr';
+      currentAppLang = lang;
+      try { localStorage.setItem('tlph10cu_lang', lang); } catch (e) {}
+      document.documentElement.lang = lang;
+
+      // Update active lang pill styles
+      document.querySelectorAll('.lang-btn').forEach(btn => {
+        const active = btn.dataset.lang === lang;
+        btn.className = 'lang-btn px-2.5 py-1.5 rounded-xl text-[11px] font-bold transition ' +
+          (active ? 'bg-slate-900 text-white shadow' : 'bg-white border border-slate-200 text-slate-600 hover:bg-slate-100');
+      });
+      const hSel = document.getElementById('headerLangSelect');
+      if (hSel) hSel.value = lang;
+      const lt = document.getElementById('homeLangTitle');
+      if (lt) lt.textContent = t('langTitle');
+
+      // Home 6 buttons text
+      const homeBtns = document.querySelectorAll('#homeMenuStack .home-menu-btn');
+      const homeKeys = ['mKiosk', 'mShelves', 'mPhones', 'mOrders', 'mCampaigns', 'mSocial'];
+      homeBtns.forEach((b, i) => {
+        const spans = b.querySelectorAll('span > span');
+        if (spans && spans.length >= 2) spans[1].textContent = t(homeKeys[i]);
+      });
+
+      // Header nav labels
+      const navMap = { kiosk: 'navKiosk', shelves: 'navShelves', phones: 'navPhones', orders: 'navOrders', campaigns: 'navCampaigns', social: 'navSocial' };
+      document.querySelectorAll('.nav-tab').forEach(btn => {
+        const sp = btn.querySelector('span');
+        if (sp && navMap[btn.dataset.tab]) sp.textContent = t(navMap[btn.dataset.tab]);
+      });
+
+      // Phones tab texts
+      const pH = document.querySelector('#tab-phones h2');
+      if (pH) pH.innerHTML = `<i data-lucide="smartphone" class="w-5 h-5 text-indigo-600"></i> ${t('phTitle')}`;
+      const pSub = document.querySelector('#tab-phones p.text-xs');
+      if (pSub) pSub.textContent = t('phSub');
+      const ptMap = { new: 'phNew', used: 'phUsed', voice: 'phVoice' };
+      document.querySelectorAll('.phone-subtab').forEach(btn => {
+        const sp = btn.querySelector('span');
+        if (sp && ptMap[btn.dataset.phonetab]) sp.textContent = t(ptMap[btn.dataset.phonetab]);
+      });
+
+      // Social tab texts
+      const sH = document.querySelector('#tab-social h2');
+      if (sH) sH.textContent = t('socTitle');
+      const sSub = document.querySelector('#tab-social p');
+      if (sSub) sSub.textContent = t('socSub');
+      const socLinks = document.querySelectorAll('#tab-social a');
+      const socKeys = ['socGoogle', 'socInsta', 'socYt'];
+      socLinks.forEach((a, i) => {
+        const spans = a.querySelectorAll('span > span');
+        if (spans && spans.length >= 2) spans[1].textContent = t(socKeys[i]);
+      });
+
+      renderShowcasePhones();
+      if (window.lucide) lucide.createIcons();
+    }
+
     // ---------- CEP TELEFONU VİTRİNİ (MÜŞTERİ) ----------
     let currentPhoneSubTab = 'new';
     let phoneVoiceRec = null;
@@ -3885,11 +4362,11 @@
       if (sub === 'voice') {
         vBox.classList.remove('hidden');
         stage.classList.remove('open');
+        const st = document.getElementById('phoneVoiceStatus');
+        if (st) st.textContent = t('phVoiceWait');
         setTimeout(() => {
           stage.classList.add('open');
-          setTimeout(() => {
-            startPhoneVoiceSearch();
-          }, 650);
+          setTimeout(() => { startPhoneVoiceSearch(); }, 650);
         }, 80);
       } else {
         vBox.classList.add('hidden');
@@ -3903,30 +4380,28 @@
       const st = document.getElementById('phoneVoiceStatus');
       const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
       if (!SR) {
-        if (st) st.textContent = 'Mikrofon desteklenmiyor. Aşağıdaki kutuya model yazabilirsiniz.';
+        if (st) st.textContent = t('phVoiceEmpty');
         return;
       }
       if (phoneVoiceRec) { try { phoneVoiceRec.stop(); } catch (e) {} }
       try {
         phoneVoiceRec = new SR();
-        phoneVoiceRec.lang = 'tr-TR';
+        phoneVoiceRec.lang = (I18N[currentAppLang] || I18N.tr).locale;
         phoneVoiceRec.interimResults = false;
         phoneVoiceRec.maxAlternatives = 1;
-        if (st) st.textContent = 'Dinliyorum... Aradığınız cep telefonu modelini söyleyin.';
+        if (st) st.textContent = t('phVoiceListening');
         phoneVoiceRec.onresult = (ev) => {
           const spoken = (ev.results && ev.results[0] && ev.results[0][0]) ? ev.results[0][0].transcript.trim() : '';
           const inp = document.getElementById('phoneVoiceSearchInput');
           if (inp) inp.value = spoken;
-          if (st) st.textContent = `Aranan: "${spoken}"`;
+          if (st) st.textContent = `"${spoken}"`;
           renderShowcasePhones();
         };
         phoneVoiceRec.onerror = () => {
-          if (st) st.textContent = 'Ses algılanamadı. Mikrofon simgesine dokunup tekrar deneyin.';
+          if (st) st.textContent = t('phVoiceListening');
         };
         phoneVoiceRec.start();
-      } catch (e) {
-        if (st) st.textContent = 'Mikrofon başlatılamadı. Tekrar dokunabilirsiniz.';
-      }
+      } catch (e) {}
     }
 
     function renderShowcasePhones() {
@@ -3945,44 +4420,58 @@
           const tokens = normQ.split(/\s+/).filter(Boolean);
           list = all.filter(p => {
             const hay = `${p.brand} ${p.model} ${p.condition} ${p.color || ''} ${p.storage || ''} ${p.notes || ''}`.toLocaleLowerCase('tr-TR');
-            return tokens.every(t => hay.includes(t));
+            return tokens.every(tk => hay.includes(tk));
           });
         }
       }
 
       if (!list.length) {
         grid.innerHTML = `<div class="col-span-full p-8 text-center rounded-2xl border border-dashed border-slate-300 text-xs sm:text-sm text-slate-500">
-          ${currentPhoneSubTab === 'voice' ? 'Eşleşen cep telefonu bulunamadı. Başka bir model söyleyebilir veya yazabilirsiniz.' : 'Bu kategoride henüz vitrine eklenmiş cep telefonu bulunmuyor.'}
+          ${currentPhoneSubTab === 'voice' ? t('phVoiceEmpty') : t('phCatEmpty')}
         </div>`;
         return;
       }
 
       grid.innerHTML = list.map(p => {
-        const condCls = p.condition === 'Sıfır' ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800';
+        const isNew = p.condition === 'Sıfır';
+        const condCls = isNew ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800';
+        const condLabel = isNew ? t('condNew') : t('condUsed');
         const photos = p.photos || [];
         const mainImg = photos[0] || '';
+        const mediaCount = photos.length + (p.video ? 1 : 0);
         return `
           <div class="rounded-2xl border border-slate-200 bg-white overflow-hidden shadow-sm hover:shadow-md transition flex flex-col">
-            ${mainImg
-              ? `<img src="${mainImg}" alt="${p.model}" onclick="openLightbox('${mainImg}', '${p.brand} ${p.model}')" class="w-full h-48 object-cover cursor-zoom-in bg-slate-100" />`
-              : `<div class="w-full h-36 bg-slate-100 flex items-center justify-center text-slate-400"><i data-lucide="smartphone" class="w-10 h-10"></i></div>`}
-            <div class="p-4 space-y-2 flex-1 flex flex-col">
+            <div class="relative cursor-pointer" onclick="openPhoneGallery('${p.id}', 0)">
+              ${mainImg
+                ? `<img src="${mainImg}" alt="${p.model}" class="w-full h-52 object-cover bg-slate-100" />`
+                : `<div class="w-full h-40 bg-slate-100 flex items-center justify-center text-slate-400"><i data-lucide="smartphone" class="w-10 h-10"></i></div>`}
+              ${mediaCount > 0 ? `<span class="absolute bottom-2 right-2 px-2.5 py-1 rounded-full bg-slate-950/75 text-white text-[10px] font-bold flex items-center gap-1"><i data-lucide="images" class="w-3 h-3"></i> ${mediaCount} ${p.video ? '+ Video' : ''}</span>` : ''}
+            </div>
+            <div class="p-4 space-y-2.5 flex-1 flex flex-col">
               <div class="flex items-start justify-between gap-2">
                 <div>
-                  <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${condCls}">${p.condition}</span>
+                  <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${condCls}">${condLabel}</span>
                   <h4 class="text-sm font-bold text-slate-900 mt-1">${p.brand} ${p.model}</h4>
                 </div>
-                <div class="text-sm font-extrabold text-indigo-700 whitespace-nowrap">${p.price ? Number(p.price).toLocaleString('tr-TR') + ' TL' : 'Fiyat Sorunuz'}</div>
+                <div class="text-sm font-extrabold text-indigo-700 whitespace-nowrap">${p.price ? Number(p.price).toLocaleString('tr-TR') + ' TL' : t('phAskPrice')}</div>
               </div>
-              <div class="flex flex-wrap gap-1.5 text-[11px] text-slate-600">
-                ${p.storage ? `<span class="px-2 py-0.5 rounded-md bg-slate-100">${p.storage}</span>` : ''}
-                ${p.ram ? `<span class="px-2 py-0.5 rounded-md bg-slate-100">${p.ram} RAM</span>` : ''}
-                ${p.color ? `<span class="px-2 py-0.5 rounded-md bg-slate-100">${p.color}</span>` : ''}
+              <div class="flex flex-wrap gap-1.5 text-[11px] text-slate-700">
+                ${p.storage ? `<span class="px-2 py-0.5 rounded-md bg-slate-100 font-medium">${p.storage}</span>` : ''}
+                ${p.ram ? `<span class="px-2 py-0.5 rounded-md bg-slate-100 font-medium">${p.ram} RAM</span>` : ''}
+                ${p.color ? `<span class="px-2 py-0.5 rounded-md bg-slate-100 font-medium">${p.color}</span>` : ''}
+                ${p.battery ? `<span class="px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-800 font-medium">${t('phBattery')}: ${p.battery}</span>` : ''}
+                ${p.registration ? `<span class="px-2 py-0.5 rounded-md bg-blue-50 text-blue-800 font-medium">${t('phReg')}: ${p.registration}</span>` : ''}
+                ${p.headphone ? `<span class="px-2 py-0.5 rounded-md bg-purple-50 text-purple-800 font-medium">${t('phHeadphone')}: ${p.headphone}</span>` : ''}
+                ${p.androidVer && p.androidVer !== 'Belirtilmedi / iOS' ? `<span class="px-2 py-0.5 rounded-md bg-slate-100 font-medium">${p.androidVer}</span>` : ''}
+              </div>
+              <div class="grid grid-cols-3 gap-1 text-[10px] text-center">
+                <div class="px-1.5 py-1 rounded-lg bg-slate-50 border border-slate-200"><span class="text-slate-400 block">${t('phBox')}</span><strong class="text-slate-800">${p.box || '—'}</strong></div>
+                <div class="px-1.5 py-1 rounded-lg bg-slate-50 border border-slate-200"><span class="text-slate-400 block">${t('phInvoice')}</span><strong class="text-slate-800">${p.invoice || '—'}</strong></div>
+                <div class="px-1.5 py-1 rounded-lg bg-slate-50 border border-slate-200"><span class="text-slate-400 block">${t('phCharger')}</span><strong class="text-slate-800">${p.charger || '—'}</strong></div>
               </div>
               ${p.warranty ? `<div class="text-[11px] text-teal-700 font-semibold">${p.warranty}</div>` : ''}
-              ${p.notes ? `<div class="text-xs text-slate-500">${p.notes}</div>` : ''}
-              ${photos.length > 1 ? `<div class="flex gap-1.5 pt-1 overflow-x-auto">${photos.slice(1).map(ph => `<img src="${ph}" onclick="openLightbox('${ph}', '${p.model}')" class="w-12 h-12 rounded-lg object-cover border border-slate-200 cursor-zoom-in shrink-0" />`).join('')}</div>` : ''}
-              ${p.video ? `<video src="${p.video}" controls class="w-full rounded-xl mt-2 max-h-44 bg-black"></video>` : ''}
+              ${p.notes ? `<div class="text-xs text-slate-600 whitespace-pre-line bg-slate-50 rounded-xl p-2 border border-slate-100">${p.notes}</div>` : ''}
+              ${mediaCount > 0 ? `<button type="button" onclick="openPhoneGallery('${p.id}', 0)" class="mt-auto w-full py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-bold flex items-center justify-center gap-1.5"><i data-lucide="maximize-2" class="w-3.5 h-3.5"></i> ${t('phViewMedia')}</button>` : ''}
             </div>
           </div>
         `;
@@ -3990,9 +4479,95 @@
       if (window.lucide) lucide.createIcons();
     }
 
+    // ---------- SWIPEABLE PHONE GALLERY MODAL ----------
+    let pgSlides = [];
+    let pgIndex = 0;
+    let pgTouchStartX = 0;
+
+    function openPhoneGallery(phoneId, startIndex) {
+      const p = (state.showcasePhones || []).find(x => x.id === phoneId);
+      if (!p) return;
+      pgSlides = [];
+      (p.photos || []).forEach(src => pgSlides.push({ type: 'image', src }));
+      if (p.video) pgSlides.push({ type: 'video', src: p.video });
+      if (!pgSlides.length) return;
+
+      pgIndex = Math.max(0, Math.min(startIndex || 0, pgSlides.length - 1));
+      document.getElementById('pgTitle').textContent = `${p.brand} ${p.model}`;
+      document.getElementById('pgSubtitle').textContent = `${p.condition === 'Sıfır' ? t('condNew') : t('condUsed')}${p.price ? ' • ' + Number(p.price).toLocaleString('tr-TR') + ' TL' : ''}`;
+      document.getElementById('phoneGalleryModal').classList.remove('hidden');
+      renderPhoneGallerySlide();
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function closePhoneGallery() {
+      document.getElementById('phoneGalleryModal').classList.add('hidden');
+      const box = document.getElementById('pgSlideContent');
+      if (box) box.innerHTML = '';
+    }
+
+    function stepPhoneGallery(delta) {
+      if (!pgSlides.length) return;
+      pgIndex = (pgIndex + delta + pgSlides.length) % pgSlides.length;
+      renderPhoneGallerySlide();
+    }
+
+    function renderPhoneGallerySlide() {
+      const box = document.getElementById('pgSlideContent');
+      const counter = document.getElementById('pgCounter');
+      const thumbs = document.getElementById('pgThumbs');
+      if (!box || !pgSlides.length) return;
+      const slide = pgSlides[pgIndex];
+      if (counter) counter.textContent = `${pgIndex + 1} / ${pgSlides.length}`;
+      if (slide.type === 'video') {
+        box.innerHTML = `<video src="${slide.src}" controls autoplay playsinline class="max-h-[75vh] max-w-full rounded-2xl shadow-2xl bg-black"></video>`;
+      } else {
+        box.innerHTML = `<img src="${slide.src}" class="max-h-[78vh] max-w-full object-contain rounded-2xl shadow-2xl" />`;
+      }
+      if (thumbs) {
+        thumbs.innerHTML = pgSlides.map((s, i) => `
+          <button type="button" onclick="pgIndex=${i}; renderPhoneGallerySlide();" class="w-12 h-12 rounded-xl overflow-hidden border-2 shrink-0 ${i === pgIndex ? 'border-teal-400 scale-105' : 'border-white/20 opacity-60'} transition">
+            ${s.type === 'video'
+              ? `<div class="w-full h-full bg-rose-900 text-white flex items-center justify-center text-[10px] font-bold">▶</div>`
+              : `<img src="${s.src}" class="w-full h-full object-cover" />`}
+          </button>
+        `).join('');
+      }
+    }
+
+    (function bindGallerySwipe() {
+      document.addEventListener('touchstart', (e) => {
+        const modal = document.getElementById('phoneGalleryModal');
+        if (!modal || modal.classList.contains('hidden')) return;
+        pgTouchStartX = e.touches[0].clientX;
+      }, { passive: true });
+      document.addEventListener('touchend', (e) => {
+        const modal = document.getElementById('phoneGalleryModal');
+        if (!modal || modal.classList.contains('hidden')) return;
+        const dx = e.changedTouches[0].clientX - pgTouchStartX;
+        if (Math.abs(dx) > 45) {
+          stepPhoneGallery(dx < 0 ? 1 : -1);
+        }
+      }, { passive: true });
+    })();
+
     // ---------- YÖNETİCİ: CEP TELEFONU PANELİ ----------
     let peTempPhotos = [];
     let peTempVideo = '';
+
+    function updatePeBatteryField() {
+      const brand = ((document.getElementById('peBrand') || {}).value || '').toLowerCase();
+      const isIphone = brand.includes('iphone') || brand.includes('apple');
+      const lvlSel = document.getElementById('peBatteryLevel');
+      const pctWrap = document.getElementById('peBatteryPctWrap');
+      if (isIphone) {
+        if (lvlSel) lvlSel.classList.add('hidden');
+        if (pctWrap) pctWrap.classList.remove('hidden');
+      } else {
+        if (lvlSel) lvlSel.classList.remove('hidden');
+        if (pctWrap) pctWrap.classList.add('hidden');
+      }
+    }
 
     function initPhoneEditorTab() {
       const bSel = document.getElementById('peBrand');
@@ -4001,6 +4576,7 @@
         bSel.innerHTML = brands.map(b => `<option value="${b}">${b}</option>`).join('');
       }
       populatePhoneEditorModels();
+      updatePeBatteryField();
       renderPhoneEditorList();
     }
 
@@ -4074,13 +4650,23 @@
       const storage = document.getElementById('peStorage').value;
       const ram = document.getElementById('peRam').value;
       const color = document.getElementById('peColor').value.trim();
-      const warranty = document.getElementById('peWarranty').value.trim();
+      const box = document.getElementById('peBox').value;
+      const invoice = document.getElementById('peInvoice').value;
+      const charger = document.getElementById('peCharger').value;
+      const warranty = document.getElementById('peWarranty').value;
+      const isIphone = brand.toLowerCase().includes('iphone') || brand.toLowerCase().includes('apple');
+      const pctVal = document.getElementById('peBatteryPct').value.trim();
+      const battery = isIphone ? (pctVal ? `%${pctVal}` : '') : document.getElementById('peBatteryLevel').value;
+      const headphone = document.getElementById('peHeadphone').value;
+      const registration = document.getElementById('peRegistration').value;
+      const androidVer = document.getElementById('peAndroidVer').value;
       const notes = document.getElementById('peNotes').value.trim();
 
       if (!state.showcasePhones) state.showcasePhones = [];
       state.showcasePhones.unshift({
         id: 'ph_' + Date.now(),
-        condition, brand, model, price, storage, ram, color, warranty, notes,
+        condition, brand, model, price, storage, ram, color,
+        box, invoice, charger, warranty, battery, headphone, registration, androidVer, notes,
         photos: [...peTempPhotos],
         video: peTempVideo,
         createdAt: new Date().toLocaleString('tr-TR')
@@ -4091,7 +4677,7 @@
       peTempVideo = '';
       document.getElementById('pePrice').value = '';
       document.getElementById('peColor').value = '';
-      document.getElementById('peWarranty').value = '';
+      document.getElementById('peBatteryPct').value = '';
       document.getElementById('peNotes').value = '';
       document.getElementById('peVideoPreview').textContent = '';
       renderPePreviews();
@@ -4120,7 +4706,7 @@
             ${(p.photos && p.photos[0]) ? `<img src="${p.photos[0]}" class="w-12 h-12 rounded-lg object-cover shrink-0" />` : `<div class="w-12 h-12 rounded-lg bg-slate-100 flex items-center justify-center shrink-0"><i data-lucide="smartphone" class="w-5 h-5 text-slate-400"></i></div>`}
             <div class="min-w-0">
               <div class="text-xs font-bold text-slate-900 truncate">${p.condition} • ${p.brand} ${p.model}</div>
-              <div class="text-[11px] text-slate-500">${p.storage} / ${p.ram} ${p.price ? '• ' + Number(p.price).toLocaleString('tr-TR') + ' TL' : ''} ${p.video ? '• Video var' : ''}</div>
+              <div class="text-[11px] text-slate-500">${p.storage} / ${p.ram}${p.battery ? ' • Pil: ' + p.battery : ''}${p.registration ? ' • ' + p.registration : ''} ${p.price ? '• ' + Number(p.price).toLocaleString('tr-TR') + ' TL' : ''} ${p.video ? '• Video var' : ''}</div>
             </div>
           </div>
           <button type="button" onclick="deleteShowcasePhone('${p.id}')" class="p-2 rounded-lg text-rose-500 hover:bg-rose-50 shrink-0"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
@@ -4133,9 +4719,41 @@
       initCatalogSelects();
       document.getElementById('liveTimestamp').textContent = formatNowTR();
       switchTab('home');
+      setAppLang('tr');
       if (window.lucide) lucide.createIcons();
       runHomeSplashAnimation();
     });
   </script>
+
+  <!-- Swipeable Phone Photo & Video Gallery Modal -->
+  <div id="phoneGalleryModal" class="fixed inset-0 z-[70] hidden bg-slate-950/95 backdrop-blur-sm flex flex-col">
+    <div class="flex items-center justify-between px-4 py-3 text-white border-b border-white/10">
+      <div class="min-w-0 pr-3">
+        <div id="pgTitle" class="text-sm sm:text-base font-bold truncate"></div>
+        <div id="pgSubtitle" class="text-[11px] text-slate-300"></div>
+      </div>
+      <div class="flex items-center gap-3 shrink-0">
+        <span id="pgCounter" class="text-xs font-semibold text-teal-300">1 / 1</span>
+        <button type="button" onclick="closePhoneGallery()" class="w-9 h-9 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+    </div>
+
+    <div id="pgTouchArea" class="flex-1 relative flex items-center justify-center overflow-hidden p-3 select-none">
+      <button type="button" onclick="stepPhoneGallery(-1)" class="absolute left-3 z-10 w-10 h-10 rounded-full bg-black/50 hover:bg-black/75 text-white flex items-center justify-center border border-white/20">
+        <i data-lucide="chevron-left" class="w-6 h-6"></i>
+      </button>
+
+      <div id="pgSlideContent" class="w-full h-full flex items-center justify-center"></div>
+
+      <button type="button" onclick="stepPhoneGallery(1)" class="absolute right-3 z-10 w-10 h-10 rounded-full bg-black/50 hover:bg-black/75 text-white flex items-center justify-center border border-white/20">
+        <i data-lucide="chevron-right" class="w-6 h-6"></i>
+      </button>
+    </div>
+
+    <div id="pgThumbs" class="flex items-center justify-center gap-2 px-4 py-3 border-t border-white/10 overflow-x-auto"></div>
+  </div>
+
 </body>
 </html>
